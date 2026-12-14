@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include "command_core.h"
 
 #include <stdio.h>

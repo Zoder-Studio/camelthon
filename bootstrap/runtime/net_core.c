@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include "net_core.h"
 
 #include <stdio.h>
