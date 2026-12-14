@@ -1,17 +1,17 @@
 # Camelthon (`cln`)
 
-Camelthon is a small, statically-typed, indentation-based programming language
-with its own lexer, parser, AST, interpreter, native code generator, runtime,
-package manager and REPL. This repository contains **Stage 0**: a complete C11
-bootstrap implementation of the language toolchain.
+Camelthon is a small, indentation-based programming language with optional type
+annotations, its own lexer, parser, AST, interpreter, native code generator,
+runtime, package manager and REPL. This repository contains **Stage 0**: a
+complete C11 bootstrap implementation of the language toolchain.
 
 - Source files use the `.cmltn` extension.
 - Project configuration uses `.cmlcfg`.
 - The command-line tool is `cln`.
 
 The formal specifications live in:
-- [`specifications/language.md`](specifications/language.md) — language grammar and semantics
-- [`specifications/config.md`](specifications/config.md) — `.cmlcfg` configuration format
+- [`docs/language.md`](docs/language.md) — language grammar and semantics
+- [`docs/config.md`](docs/config.md) — `.cmlcfg` configuration format
 
 ## Status
 
@@ -26,7 +26,7 @@ The formal specifications live in:
 | Lists, string operators, boolean logic | Implemented |
 | `try` / `catch` | Interpreter only (native build reports a clear error) |
 | `modded()` packages | Parsed, validated, auto-loads installed package sources |
-| `uses()` source includes | Implemented (relative + CWD fallback, cycle detection) |
+| `uses()` source includes | Implemented (project-root paths, cycle detection) |
 | Package manager (`cln mod ...`) | Implemented (add/install/list/info/remove, transitive, lockfile) |
 | Config parsing (`.cmlcfg`) | Implemented |
 | Formatter (`cln fmt`) | Implemented (indentation normalization) |
@@ -35,6 +35,8 @@ The formal specifications live in:
 | Native function ABI + platform natives | Implemented (interpreter + native) |
 | Networking (TCP/DNS/HTTP client) | Implemented (interpreter + native); HTTP/1.1, no TLS yet |
 | JSON parse/encode/get (`std/json.cmltn`) | Implemented (interpreter + native) |
+| Graphics framework (software 3D renderer, animation, PPM/PNG, FFmpeg MP4) | Implemented |
+| OBJ / glTF model loading | Implemented |
 | Self-hosting (Stages 1–4) | **Not yet implemented** (see roadmap) |
 
 ### Native target scope
@@ -47,7 +49,8 @@ interpreter is portable C11 and is the reference implementation.
 ## Build
 
 Requirements: a C11 compiler, `make`, and (for native output) `clang` or
-`aarch64-linux-gnu-gcc` plus a linker.
+`aarch64-linux-gnu-gcc` plus a linker. PNG and JPEG support requires `libpng`
+and `libjpeg-turbo`.
 
 ```sh
 make            # builds ./cln and bootstrap/runtime/cmltn_runtime.o
@@ -63,14 +66,15 @@ is plain C11.
 ```
 cln run <file.cmltn>                 Run through the interpreter
 cln build <file.cmltn> [output]      Compile to a native executable
-cln compile <file.cmltn>             Compile native binary (stdout-less)
+cln compile <file.cmltn> [output]    Compile native binary (alias of build)
 cln check <file.cmltn>               Parse + validate only
-cln fmt <file.cmltn> [--write]       Normalize indentation (prints or writes)
+cln emit-ir <file.cmltn>             Emit intermediate representation to stdout
+cln emit-asm <file.cmltn> [output.s] Emit assembly to a file
+cln fmt <file.cmltn>                 Normalize indentation
 cln repl                             Interactive REPL
-cln init                             Create .cmlcfg and packages/ in cwd
-cln config validate                  Validate .cmlcfg
-cln config show                      Print parsed config
-cln mod add <name> [version]         Declare a dependency in .cmlcfg
+cln init                             Create .cmlcfg and hello.cmltn in cwd
+cln config [file]                    Show parsed .cmlcfg (or built-in defaults)
+cln mod add <name>                   Declare a dependency in .cmlcfg
 cln mod install                      Resolve, lock and install dependencies
 cln mod list                         List installed packages
 cln mod info <name>                  Show package metadata + integrity
@@ -134,7 +138,7 @@ closing `)` must always be followed by a comma.
 
 ```cmltn
 uses (
-    "/src/calculator",
+    "/lib/calculator.cmltn",
     "/helpers/strings.cmltn"
 ),
 
@@ -174,10 +178,10 @@ main () {
 
 Command execution is **denied by default**. Grant it in `.cmlcfg`:
 
-```yaml
+```text
 permissions:
-  system.command: true
-  system.command.timeout_ms: 30000
+    system.command: true
+    system.command.timeout_ms: 30000
 ```
 
 `timeout_ms` on the call overrides the configured default; the process group is
@@ -193,8 +197,10 @@ bootstrap/
 selfhost/         Reserved for the Camelthon self-hosted compiler (see roadmap)
 std/              Standard library written in Camelthon (math, strings)
 examples/         Example programs
-specifications/   Formal language and config specs
+docs/             Documentation, roadmaps, and completion reports
 tests/            End-to-end test suite (bash)
+graphics/         Graphics framework Camelthon modules (.cmltn)
+website/          Official Astro/Starlight developer platform website
 ```
 
 ## Standard library
@@ -282,14 +288,17 @@ main () {
 }
 ```
 
-See [`examples/platform.cmltn`](examples/platform.cmltn),
-[`examples/http_client.cmltn`](examples/http_client.cmltn) and
-[`examples/json.cmltn`](examples/json.cmltn), and the ecosystem plan in
-[`ECOSYSTEM_ROADMAP.md`](ECOSYSTEM_ROADMAP.md).
+### Graphics framework
+
+CPU software 3D renderer with animation, image output (PPM/PNG), OBJ/glTF
+model loading, and FFmpeg-based MP4 video export. See
+[`docs/frameworks/graphics.mdx`](docs/frameworks/graphics.mdx) and
+[`examples/graphics_*.cmltn`](examples/).
 
 ## Packages and `modded()`
 
-- `cln init` creates `.cmlcfg` and a `packages/` directory.
+- `cln init` creates `.cmlcfg` and `hello.cmltn` (does **not** create
+  `packages/`; that directory is created by `cln mod install`).
 - `cln mod add math` records `math` in `.cmlcfg`.
 - `cln mod install` resolves transitive dependencies from the local registry
   (`$HOME/.camelthon/registry/<name>/<version>/`), writes `.cmlmod` and
@@ -306,7 +315,7 @@ sharing; `modded()` is for versioned, installed packages.
 ## Roadmap to self-hosting
 
 Stage 0 (this repository) provides the bootstrap toolchain. The remaining
-stages, tracked in [`selfhost/README.md`](selfhost/README.md), are:
+stages, tracked in [`docs/ROADMAP.md`](docs/ROADMAP.md), are:
 
 1. Port the lexer/parser to Camelthon and validate against the C bootstrap.
 2. Port the interpreter and package/config handling.
@@ -330,6 +339,11 @@ byte-oriented buffer API) so programs can manipulate source text efficiently.
   stderr and the affected primitive returns `-1`, `""` or `null`. The
   interpreter raises a catchable runtime error instead.
 - GUI, database, graphics, audio, game and mobile frameworks are planned
-  (see [`ECOSYSTEM_ROADMAP.md`](ECOSYSTEM_ROADMAP.md)); they are not yet present.
+  (see [`docs/ECOSYSTEM_ROADMAP.md`](docs/ECOSYSTEM_ROADMAP.md)); they are not
+  yet present.
 - The standard library is intentionally small.
 - Self-hosting is not complete; the C bootstrap is the current compiler.
+
+## License
+
+MIT License. See [`LICENSE`](LICENSE) for details.

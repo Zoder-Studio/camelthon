@@ -1,0 +1,80 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang make libpng-dev libjpeg-dev zlib1g-dev ffmpeg
+
+      - name: Check clang version
+        run: clang --version
+
+      - name: Build Camelthon toolchain
+        run: make
+
+      - name: Run test suite
+        run: make test
+
+      - name: Verify cln binary exists
+        run: |
+          test -x ./cln && echo "cln binary OK" || (echo "cln binary missing" && exit 1)
+          test -f bootstrap/runtime/cmltn_runtime.o && echo "runtime object OK" || (echo "runtime object missing" && exit 1)
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: camelthon-cln
+          path: |
+            cln
+            bootstrap/runtime/cmltn_runtime.o
+          retention-days: 7
+
+  native-build-smoke:
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang make libpng-dev libjpeg-dev zlib1g-dev ffmpeg
+
+      - name: Build Camelthon toolchain
+        run: make
+
+      - name: Smoke test native compilation
+        run: |
+          cat > /tmp/smoke.cmltn <<'EOF'
+          main () {
+              !print("native smoke test"),
+          }
+          EOF
+          ./cln build /tmp/smoke.cmltn /tmp/smoke_bin
+          /tmp/smoke_bin
+          test -x /tmp/smoke_bin && echo "native binary executes OK" || (echo "native binary failed" && exit 1)
+
+      - name: Upload native binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: camelthon-native-smoke
+          path: /tmp/smoke_bin
+          retention-days: 7

@@ -1,0 +1,129 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v0.1.0)'
+        required: true
+        default: ''
+
+env:
+  TAG_NAME: ${{ github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang make libpng-dev libjpeg-dev zlib1g-dev ffmpeg git
+
+      - name: Determine tag
+        run: |
+          if [ -z "${{ inputs.tag }}" ]; then
+            echo "TAG_NAME=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+          else
+            echo "TAG_NAME=${{ inputs.tag }}" >> $GITHUB_ENV
+          fi
+          echo "Releasing tag: ${{ env.TAG_NAME }}"
+
+      - name: Verify tag exists
+        run: |
+          git rev-parse "${{ env.TAG_NAME }}" >/dev/null 2>&1 || (echo "Tag ${{ env.TAG_NAME }} not found" && exit 1)
+
+      - name: Build Camelthon toolchain
+        run: make
+
+      - name: Run test suite
+        run: make test
+
+      - name: Create release artifacts directory
+        run: mkdir -p release-artifacts
+
+      - name: Package cln binary
+        run: |
+          cp cln release-artifacts/cln-${{ env.TAG_NAME }}-aarch64
+          cp bootstrap/runtime/cmltn_runtime.o release-artifacts/cmltn_runtime-${{ env.TAG_NAME }}.o
+          chmod +x release-artifacts/cln-${{ env.TAG_NAME }}-aarch64
+
+      - name: Create tarball
+        run: |
+          tar -czf release-artifacts/camelthon-${{ env.TAG_NAME }}-aarch64-linux.tar.gz \
+            -C release-artifacts cln-${{ env.TAG_NAME }}-aarch64 cmltn_runtime-${{ env.TAG_NAME }}.o
+
+      - name: Generate changelog
+        id: changelog
+        run: |
+          PREV_TAG=$(git tag --sort=-version:refname | grep '^v' | grep -v "^${{ env.TAG_NAME }}$" | head -1)
+          if [ -z "$PREV_TAG" ]; then
+            CHANGELOG=$(git log --format='- %s (%h)' "${{ env.TAG_NAME }}"^.."${{ env.TAG_NAME }}" 2>/dev/null || git log --format='- %s (%h)' -n 20 "${{ env.TAG_NAME }}")
+          else
+            CHANGELOG=$(git log --format='- %s (%h)' "${PREV_TAG}..${{ env.TAG_NAME }}" 2>/dev/null || echo "No commits found between ${PREV_TAG} and ${{ env.TAG_NAME }}")
+          fi
+          echo "PREV_TAG=$PREV_TAG" >> $GITHUB_OUTPUT
+          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGELOG" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG_NAME }}
+          name: Camelthon ${{ env.TAG_NAME }}
+          body: |
+            # Camelthon ${{ env.TAG_NAME }}
+
+            ## Changes since ${{ steps.changelog.outputs.PREV_TAG || 'initial release' }}
+
+            ${{ steps.changelog.outputs.CHANGELOG }}
+
+            ## Assets
+
+            - `camelthon-${{ env.TAG_NAME }}-aarch64-linux.tar.gz` — Source tarball with `cln` binary and `cmltn_runtime.o`
+            - `cln-${{ env.TAG_NAME }}-aarch64` — Native executable (ARM64 Linux)
+            - `cmltn_runtime-${{ env.TAG_NAME }}.o` — Native runtime object
+
+            ## Installation
+
+            ```sh
+            tar -xzf camelthon-${{ env.TAG_NAME }}-aarch64-linux.tar.gz
+            ./cln-${{ env.TAG_NAME }}-aarch64 --version
+            ```
+
+            ## Verified on
+
+            - Termux on Android (aarch64, clang 21)
+            - Ubuntu 24.04 (aarch64, clang)
+
+            ## Documentation
+
+            - [CLI reference](https://github.com/Zoder-Studio/camelthon#cli-reference)
+            - [Developer Platform](https://zoder-studio.github.io/camelthon/)
+          draft: false
+          prerelease: false
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG_NAME }}
+          files: |
+            release-artifacts/camelthon-${{ env.TAG_NAME }}-aarch64-linux.tar.gz
+            release-artifacts/cln-${{ env.TAG_NAME }}-aarch64
+            release-artifacts/cmltn_runtime-${{ env.TAG_NAME }}.o
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
