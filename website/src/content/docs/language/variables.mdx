@@ -1,0 +1,77 @@
+---
+title: Variables
+description: Immutable val bindings, mutable var bindings and scoping.
+---
+
+## Declarations
+
+Camelthon has two declaration keywords:
+
+```cmltn
+main () {
+    val name = "Nasa",      # immutable
+    var age = 20,           # mutable
+
+    age = age + 1,
+    !print(name),
+    !print(age),
+}
+```
+
+- `val` creates an immutable binding. Reassigning it raises an error.
+- `var` creates a mutable binding that can be reassigned.
+
+Both kinds of declaration end with a comma.
+
+## Type annotations
+
+Annotations are optional:
+
+```cmltn
+val name: string = "Nasa",
+var age: int = 20,
+val height: float = 170.5,
+val active: bool = true,
+val numbers: list = [1, 2, 3],
+```
+
+A value that does not match its annotation raises a type error.
+
+## Reassignment
+
+```cmltn
+main () {
+    var count = 0,
+    count = count + 1,
+    !print(count),       # 1
+}
+```
+
+Reassigning a `val` is an error:
+
+```cmltn
+main () {
+    val x = 1,
+    x = 2,               # error: cannot reassign immutable value
+}
+```
+
+## Scoping
+
+Variables live in the enclosing **function** environment. `if`, `while` and
+`loop` bodies do **not** introduce a new scope, so a `val` or `var` declared
+inside a block is visible in the rest of that function.
+
+```cmltn
+main () {
+    if (true) {
+        val inside = "visible after the block",
+    }
+    !print(inside),
+}
+```
+
+:::note
+Functions see top-level (global) declarations. There are no nested function
+declarations in the current language.
+:::

@@ -1,0 +1,55 @@
+---
+title: Overview
+description: What Camelthon is, its current status, and how this documentation is organized.
+---
+
+Camelthon is a small, indentation-based programming language with optional type
+annotations, its own lexer, parser, AST, interpreter, native code generator,
+runtime, package manager and REPL. This repository contains **Stage 0**: a complete C11
+bootstrap implementation of the toolchain.
+
+- Source files use the `.cmltn` extension.
+- Project configuration uses `.cmlcfg`.
+- The command-line tool is `cln`.
+
+## Current status
+
+Camelthon is under active development. The table below reflects what is
+implemented and verified in this repository. Anything not listed here should be
+treated as not yet available.
+
+| Area | Status |
+| --- | --- |
+| Lexer, parser, AST | Implemented |
+| Tree-walking interpreter | Implemented |
+| Native code generation (ARM64) | Implemented, tested on `aarch64` |
+| Variables, types, functions, recursion | Implemented |
+| `if` / `ifelse` / `else`, `while`, `loop` | Implemented |
+| Lists, string operators, boolean logic | Implemented |
+| `try` / `catch` | Interpreter only |
+| `uses` source imports | Implemented |
+| `modded` packages | Implemented |
+| Package manager (`cln mod`) | Implemented |
+| Networking and JSON | Implemented (no TLS) |
+| Self-hosting | Not yet implemented |
+
+:::caution
+Camelthon is a young language. The command-line tool, the interpreter and the
+native backend are real and tested, but many ecosystem areas (GUI, databases,
+graphics, audio, games, mobile) are **planned, not implemented**. Always check
+the status badge on a page before relying on a feature.
+:::
+
+## How to read these docs
+
+- **Getting started** walks you from installing `cln` to running and building
+  your first program.
+- **Language** documents the syntax and semantics that are implemented today.
+- **Modules**, **Runtime** and **Tooling** cover imports, the two execution
+  backends, the standard library and the CLI.
+- **Advanced** and **Frameworks** describe planned work; they are clearly marked.
+- **Reference** contains the syntax reference, diagnostics, platform support and
+  the FAQ.
+
+Continue with [Philosophy](/introduction/philosophy/) or jump straight to
+[Installation](/getting-started/installation/).

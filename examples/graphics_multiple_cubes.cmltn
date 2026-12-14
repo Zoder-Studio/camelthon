@@ -1,0 +1,61 @@
+# Example 3: Multiple rotating cubes
+#
+# Renders two cubes at different positions, each rotating.
+#
+# Run: ./cln run examples/graphics_multiple_cubes.cmltn
+
+uses ("/graphics/core.cmltn"),
+uses ("/graphics/geometry.cmltn"),
+uses ("/graphics/camera.cmltn"),
+uses ("/graphics/scene.cmltn"),
+uses ("/graphics/renderer.cmltn"),
+uses ("/graphics/image.cmltn"),
+uses ("/graphics/materials.cmltn"),
+uses ("/graphics/lighting.cmltn"),
+uses ("/graphics/animation.cmltn"),
+uses ("/graphics/video.cmltn"),
+
+main () {
+    val scene = scene_create(),
+    val camera = camera_perspective(60, 0.1, 100),
+    camera_set_position(camera, 0, 0, 7),
+
+    val cube1 = cube_create(1.2),
+    val mat1 = material_create(1.0, 0.2, 0.2, 0.3, 0.8, 0.5, 32.0),
+    mesh_set_material(cube1, mat1),
+    mesh_set_position(cube1, -1.5, 0, 0),
+
+    val anim1 = animation_create(),
+    animation_kf_rotation(anim1, 0, 0, 0, 0),
+    animation_kf_rotation(anim1, 5, 0, 360, 0),
+    animation_set_interpolation(anim1, 0),
+    mesh_set_animation(cube1, anim1),
+
+    val cube2 = cube_create(1.2),
+    val mat2 = material_create(0.2, 1.0, 0.2, 0.3, 0.8, 0.5, 32.0),
+    mesh_set_material(cube2, mat2),
+    mesh_set_position(cube2, 1.5, 0, 0),
+
+    val anim2 = animation_create(),
+    animation_kf_rotation(anim2, 0, 0, 0, 0),
+    animation_kf_rotation(anim2, 5, 0, 0, 360),
+    animation_set_interpolation(anim2, 0),
+    mesh_set_animation(cube2, anim2),
+
+    val light = light_directional(0, -1, -1, 1, 1, 1, 0.8),
+
+    scene_add_mesh(scene, cube1),
+    scene_add_mesh(scene, cube2),
+    scene_add_camera(scene, camera),
+    scene_add_light(scene, light),
+
+    val dur = animation_duration(anim1),
+    !print("duration:"),
+    !print(dur),
+
+    val result = video_export(scene, camera, "gfx_multiple_cubes.mp4", 320, 240, 30, dur),
+    !print("export_ok:"),
+    !print(result[0]),
+    !print("frames:"),
+    !print(result[1]),
+}

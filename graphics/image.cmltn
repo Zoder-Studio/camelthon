@@ -1,0 +1,40 @@
+# Camelthon Graphics Image Output
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/image.cmltn"),
+
+fb_create (w, h) {
+    return __gfx_fb_create(w, h),
+}
+
+fb_destroy (fb) {
+    __gfx_fb_destroy(fb),
+}
+
+fb_width (fb) {
+    return __gfx_fb_width(fb),
+}
+
+fb_height (fb) {
+    return __gfx_fb_height(fb),
+}
+
+fb_checksum (fb) {
+    return __gfx_fb_checksum(fb),
+}
+
+fb_non_background (fb, r, g, b) {
+    return __gfx_fb_non_background(fb, r, g, b),
+}
+
+fb_get_pixel (fb, x, y) {
+    return __gfx_fb_get_pixel(fb, x, y),
+}
+
+image_write_ppm (fb, path) {
+    return __gfx_image_write_ppm(fb, path),
+}
+
+image_write_png (fb, path) {
+    return __gfx_image_write_png(fb, path),
+}

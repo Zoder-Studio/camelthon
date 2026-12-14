@@ -1,0 +1,19 @@
+# Camelthon Graphics Core
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/core.cmltn"),
+
+# --- constants ---
+
+val GFX_PI = 3.14159265358979,
+val GFX_DEG2RAD = GFX_PI / 180.0,
+
+# --- core ---
+
+gfx_version () {
+    return __gfx_version(),
+}
+
+gfx_ffmpeg_available () {
+    return __gfx_ffmpeg_available(),
+}

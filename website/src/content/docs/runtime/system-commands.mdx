@@ -1,0 +1,55 @@
+---
+title: System commands
+description: Running shell commands with !command, permissions and timeouts.
+---
+
+`!command(...)` runs a shell command and returns a structured result. It is a
+privileged capability and is **denied by default**.
+
+## Syntax
+
+```cmltn
+main () {
+    val r = !command(uses: "printf 'hi'", timeout_ms: 5000),
+    !print(r[0]),   # exit status
+    !print(r[1]),   # stdout
+    !print(r[2]),   # stderr
+    !print(r[3]),   # timed_out (bool)
+}
+```
+
+The result is a list: `[exit_status, stdout, stderr, timed_out]`.
+
+## Enabling it
+
+Grant permission in `.cmlcfg`:
+
+```text
+permissions:
+    system.command: true
+    system.command.timeout_ms: 30000
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `system.command` | `false` | Allow command execution |
+| `system.command.timeout_ms` | `30000` | Default timeout |
+
+## Timeouts
+
+`timeout_ms:` on the call overrides the configured default. When the deadline
+expires, the process group is killed and `timed_out` is `true`.
+
+## Security
+
+:::danger
+`!command` executes through a shell (`/bin/sh -c`). Only enable it for trusted
+programs. In the **Playground**, `!command` is disabled entirely and never has
+access to the host system.
+:::
+
+## Behavior difference
+
+Denial is reported the same way by both backends: a message is written to
+stderr and the call returns `[-1, "", message, false]`. The program continues
+running; no exception is raised.

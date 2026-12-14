@@ -1,0 +1,88 @@
+# Camelthon Network API
+#
+# Camelthon-owned public interface over the native networking primitives.
+# Import with:  uses ("/std/net.cmltn"),
+#
+# Milestone scope:
+#   - Plain TCP client + DNS.
+#   - HTTP/1.1 client over plain TCP (http://), including query encoding,
+#     custom headers, request bodies, timeouts and streaming reads.
+#   - TLS/HTTPS is NOT implemented yet and raises a clear runtime error.
+#   - Works in both 'cln run' (interpreter) and compiled native builds.
+
+# --- TCP -------------------------------------------------------------------
+tcp_connect (host, port) {
+    return __tcp_connect(host, port),
+}
+
+tcp_connect_timeout (host, port, timeout_ms) {
+    return __tcp_connect_timeout(host, port, timeout_ms),
+}
+
+tcp_send (sock, data) {
+    return __tcp_send(sock, data),
+}
+
+tcp_recv (sock, max_bytes) {
+    return __tcp_recv(sock, max_bytes),
+}
+
+tcp_close (sock) {
+    return __tcp_close(sock),
+}
+
+dns_lookup (host) {
+    return __dns_lookup(host),
+}
+
+# --- URLs ------------------------------------------------------------------
+# Percent-encode a value for use in a query string component.
+url_encode (value) {
+    return __url_encode(value),
+}
+
+# --- HTTP (buffered) -------------------------------------------------------
+# Returns the response body (string).
+http_get (url) {
+    return __http_get(url),
+}
+
+http_get_timeout (url, connect_ms, read_ms) {
+    return __http_get_timeout(url, connect_ms, read_ms),
+}
+
+# Returns a list: [status, headers, body]
+http_request (method, url, headers, body) {
+    return __http_request(method, url, headers, body),
+}
+
+http_request_timeout (method, url, headers, body, connect_ms, read_ms) {
+    return __http_request_timeout(method, url, headers, body, connect_ms, read_ms),
+}
+
+# --- HTTP (streaming) ------------------------------------------------------
+# Returns an integer handle (>= 0) or -1 on error.
+http_open (method, url, headers, body) {
+    return __http_open(method, url, headers, body, 8000, 15000),
+}
+
+http_open_timeout (method, url, headers, body, connect_ms, read_ms) {
+    return __http_open(method, url, headers, body, connect_ms, read_ms),
+}
+
+http_status (handle) {
+    return __http_status(handle),
+}
+
+http_headers (handle) {
+    return __http_headers(handle),
+}
+
+# Returns up to max_bytes of the body; "" at end of stream.
+http_read (handle, max_bytes) {
+    return __http_read(handle, max_bytes),
+}
+
+http_close (handle) {
+    return __http_close(handle),
+}

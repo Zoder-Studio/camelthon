@@ -1,0 +1,26 @@
+# Camelthon JSON API
+#
+# Import with:  uses ("/std/json.cmltn"),
+#
+# Value mapping:
+#   null / true / false / numbers / strings map to the equivalent values.
+#   JSON arrays map to Camelthon lists.
+#   JSON objects map to a list of [key, value] two-element lists.
+#
+# The encoder treats a non-empty list whose every element is a two-element list
+# with a string first element as an object; every other list is encoded as an
+# array. This convention keeps objects round-trippable without a dedicated map
+# type. Works in both 'cln run' and compiled native builds.
+
+json_parse (text) {
+    return __json_parse(text),
+}
+
+json_encode (value) {
+    return __json_encode(value),
+}
+
+# Look up a key in a parsed object; returns null when absent.
+json_get (object, key) {
+    return __json_get(object, key),
+}

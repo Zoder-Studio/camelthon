@@ -1,0 +1,47 @@
+---
+title: modded
+description: Declaring installed package dependencies.
+---
+
+`modded` declares package dependencies. It uses the same quoted-string list
+syntax as `uses`, but resolves **installed packages** under
+`packages/<name>` rather than arbitrary source files.
+
+## Syntax
+
+```cmltn
+modded ("math", "database"),
+
+main () {
+    !print(add(40, 2)),
+}
+```
+
+- Entries are quoted package names.
+- A trailing comma inside the parentheses is optional.
+- The closing `)` must be followed by a comma.
+- Empty declarations are rejected.
+
+## How it works
+
+When a program runs or is compiled, Camelthon verifies that each declared module
+is installed, then merges the package's `.cmltn` sources (excluding any library
+`main`). Library functions become available to your program.
+
+If a module is missing you get an actionable error:
+
+```text
+Module 'math' declared by modded() is not installed.
+Run 'cln mod add math' then 'cln mod install'.
+```
+
+## uses vs modded
+
+| | `uses` | `modded` |
+| --- | --- | --- |
+| Source | Local project files | Installed packages |
+| Path style | Project-root absolute | Package name |
+| Versioned | No | Yes (manifest + lock) |
+| Intended for | Local source sharing | Reusable dependencies |
+
+See [Dependencies](/modules/dependencies/) for the package manager workflow.

@@ -1,0 +1,71 @@
+---
+title: Syntax
+description: Indentation, statements, commas, comments and the main entry point.
+---
+
+Camelthon has a strict, indentation-based syntax. This page covers the rules
+that apply to every program. Detailed topics have their own pages.
+
+## Entry point
+
+Every executable program defines a `main` function:
+
+```cmltn
+main () {
+    !print("Hello World"),
+}
+```
+
+`cln check` and `cln run` require a `main`; reusable library files included with
+`uses` may omit it.
+
+## Indentation
+
+- Exactly **4 spaces** per indentation level.
+- **Tabs are forbidden.**
+- Indentation that is not a multiple of 4 spaces is an error.
+
+```cmltn
+main () {
+    if (true) {
+        !print("nested"),
+    }
+}
+```
+
+## Statements and commas
+
+A comma is **mandatory** at the end of simple statements:
+
+```cmltn
+main () {
+    val x = 1,
+    var y = 2,
+    y = 3,
+    !print(x + y),
+}
+```
+
+Commas are **not** allowed after the closing brace of block constructs
+(`if`, `ifelse`, `else`, `while`, `loop`, `try`, `catch`, function declarations).
+
+## Comments
+
+Comments start with `#` and run to the end of the line:
+
+```cmltn
+# This is a comment
+main () {
+    !print("hi"),   # trailing comment
+}
+```
+
+## Whitespace
+
+Spaces inside expressions are flexible. The examples in these docs use a single
+space around binary operators for readability.
+
+:::caution
+Because indentation is significant and tabs are rejected, configure your editor
+to insert 4 spaces for tabs when writing `.cmltn` files.
+:::

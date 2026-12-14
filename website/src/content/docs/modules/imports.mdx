@@ -1,0 +1,53 @@
+---
+title: Imports
+description: How imported names are exposed and how collisions are handled.
+---
+
+Camelthon has two import mechanisms: `uses` for local source files and `modded`
+for installed packages. Both merge source into the program before execution.
+
+## Name exposure
+
+For each imported file, functions are registered under:
+
+1. their **plain name** (`add`),
+2. the **module path** derived from the import (`lib.calculator.add`), and
+3. the **basename** of the file (`calculator.add`).
+
+```cmltn
+uses ("/lib/calculator.cmltn"),
+
+main () {
+    !print(add(2, 3)),
+    !print(lib.calculator.add(2, 3)),
+    !print(calculator.add(2, 3)),
+}
+```
+
+## Unique names
+
+The plain names of all functions in the merged program must be unique. If two
+files define a function with the same plain name, loading fails with:
+
+```text
+error: duplicate declaration 'add' (already declared in ...)
+```
+
+## Idempotent re-imports
+
+Importing the same file more than once is safe: the loader caches modules by
+canonical path and only merges them once.
+
+## Circular imports
+
+Circular imports are detected and reported:
+
+```text
+circular dependency detected: ...
+```
+
+## Library `main`
+
+Imported files may define their own `main` (for example when run standalone).
+When merged as a library, the imported `main` is skipped, so your program's
+`main` remains the entry point.

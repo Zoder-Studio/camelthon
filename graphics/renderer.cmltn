@@ -1,0 +1,20 @@
+# Camelthon Graphics Renderer
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/renderer.cmltn"),
+
+render (scene, camera, fb) {
+    return __gfx_render(scene, camera, fb),
+}
+
+render_at (scene, camera, fb, time) {
+    return __gfx_render_at(scene, camera, fb, time),
+}
+
+render_ppm (scene, camera, path, w, h) {
+    return __gfx_render_ppm(scene, camera, path, w, h),
+}
+
+render_png (scene, camera, path, w, h) {
+    return __gfx_render_png(scene, camera, path, w, h),
+}

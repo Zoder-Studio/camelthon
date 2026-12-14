@@ -1,0 +1,15 @@
+main () {
+    val score = !input("Add number: "),
+    if (score >= 95) {
+        !print("Perfect"),
+    }
+    ifelse (score >= 75) {
+        !print("in the middle of good or best"),
+    }
+    ifelse (score >= 60) {
+        !print("You need to learn"),
+    }
+    else {
+        !print("What the hell? F"),
+    }
+}

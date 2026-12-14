@@ -1,0 +1,50 @@
+---
+title: Loops
+description: while loops and fixed-count loop blocks.
+---
+
+Camelthon provides two loop constructs: `while` and `loop`.
+
+## while
+
+```cmltn
+main () {
+    var i = 0,
+    while (i < 3) {
+        !print(i),
+        i = i + 1,
+    }
+}
+```
+
+Output:
+
+```text
+0
+1
+2
+```
+
+## loop
+
+`loop (N)` runs its body exactly `N` times. `N` must be an integer.
+
+```cmltn
+main () {
+    loop (3) {
+        !print("Hello"),
+    }
+}
+```
+
+## Break and continue
+
+:::caution
+The current language does **not** provide `break` or `continue`. Structure loops
+with their conditions, or return from a function to exit early.
+:::
+
+## Scoping reminder
+
+Loop bodies do not create a new variable scope. A `var` declared before the loop
+remains accessible inside it, which is how the counting loop above works.

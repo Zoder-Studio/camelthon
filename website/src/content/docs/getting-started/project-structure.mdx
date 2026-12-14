@@ -1,0 +1,46 @@
+---
+title: Project structure
+description: Files and directories Camelthon uses in a project.
+---
+
+A Camelthon project is a directory tree. Project-root-relative imports (`uses`)
+are resolved from the nearest `.cmlcfg` or `.cmlroot` marker.
+
+## Typical layout
+
+```text
+my-project/
+├── .cmlcfg            # project configuration (created by `cln init`)
+├── .cmlroot           # optional marker for project-root discovery
+├── hello.cmltn        # source file(s)
+├── main.cmltn
+├── lib/
+│   ├── math.cmltn
+│   └── strings.cmltn
+└── packages/          # installed `modded` packages
+```
+
+## File types
+
+| File | Purpose |
+| --- | --- |
+| `.cmltn` | Camelthon source |
+| `.cmlcfg` | Project configuration |
+| `.cmlroot` | Empty marker used to find the project root |
+| `.cmlmod` | Module manifest written by `cln mod` |
+| `.cmlmod.lock` | Lock file with integrity hashes |
+
+## Project root and `uses`
+
+`uses` paths are **project-root absolute**: a path beginning with `/` resolves
+against the project root (the nearest directory containing `.cmlcfg` or
+`.cmlroot`), never the operating-system root.
+
+Given the layout above, an import of `/lib/math.cmltn` resolves to
+`my-project/lib/math.cmltn` regardless of the current working directory.
+
+:::tip
+Run `cln init` in a new directory to create `.cmlcfg`, a `.cmlmod` manifest and
+a starter `hello.cmltn`. `cln mod install` creates the `packages/` directory
+when it installs dependencies.
+:::

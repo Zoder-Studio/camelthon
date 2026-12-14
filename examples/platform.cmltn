@@ -1,0 +1,20 @@
+# Camelthon Platform API example
+#
+# Demonstrates OS/architecture detection, environment access, and filesystem
+# round-tripping through the Camelthon-owned std/platform.cmltn API.
+#
+# Run with:  cln run examples/platform.cmltn
+
+uses ("/std/platform.cmltn"),
+
+main () {
+    !print("os: " + os()),
+    !print("arch: " + arch()),
+    !print("unix_time > 0: " + (unix_time() > 0)),
+
+    val path = "platform_example.tmp",
+    val ok = fs_write(path, "written by Camelthon"),
+    !print("write ok: " + ok),
+    !print("exists: " + fs_exists(path)),
+    !print("content: " + fs_read(path)),
+}

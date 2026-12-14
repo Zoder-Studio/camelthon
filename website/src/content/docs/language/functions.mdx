@@ -1,0 +1,64 @@
+---
+title: Functions
+description: Declaring and calling functions, return values and recursion.
+---
+
+Functions are declared with a name, a parameter list and a body. There is no
+`func` keyword.
+
+## Declaration and call
+
+```cmltn
+add (a, b) {
+    return a + b,
+}
+
+main () {
+    !print(add(2, 3)),   # 5
+}
+```
+
+Function declarations are top-level. They do not take a trailing comma after the
+closing brace.
+
+## Return values
+
+Use `return` to produce a value. Return statements end with a comma:
+
+```cmltn
+square (x) {
+    return x * x,
+}
+
+main () {
+    !print(square(7)),   # 49
+}
+```
+
+A function that does not return a value produces `null`.
+
+## Recursion
+
+```cmltn
+fact (n) {
+    if (n <= 1) {
+        return 1,
+    }
+    return n * fact(n - 1),
+}
+
+main () {
+    !print(fact(5)),   # 120
+}
+```
+
+## Parameters and scope
+
+Each call creates a fresh environment for parameters and locals. Functions can
+read top-level declarations. There are no nested function declarations and no
+closures over local variables in the current language.
+
+## Ordering
+
+Functions may be called before their textual declaration, because the whole
+program is parsed before execution.

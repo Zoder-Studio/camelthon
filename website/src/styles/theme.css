@@ -1,0 +1,202 @@
+/*
+ * Camelthon design system.
+ * Catppuccin-inspired palette, customized for Camelthon.
+ * Dark is the primary appearance; light theme is fully supported.
+ * This file is loaded both by Starlight (customCss) and by the custom
+ * landing/playground layouts so every surface shares one token set.
+ */
+
+:root {
+  /* Typography */
+  --sl-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --sl-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "SF Mono",
+    "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Brand accents (also mirrored as --ct-* for non-Starlight surfaces) */
+  --ct-mauve: #cba6f7;
+  --ct-pink: #f5c2e7;
+  --ct-blue: #89b4fa;
+  --ct-green: #a6e3a1;
+  --ct-yellow: #f9e2af;
+  --ct-red: #f38ba8;
+  --ct-teal: #94e2d5;
+
+  --ct-radius: 0.75rem;
+  --ct-radius-sm: 0.5rem;
+  --ct-border: color-mix(in srgb, var(--sl-color-gray-5) 70%, transparent);
+  --ct-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+
+  /* Catppuccin Mocha (dark, primary) */
+  --sl-color-white: #cdd6f4;
+  --sl-color-gray-1: #cdd6f4;
+  --sl-color-gray-2: #bac2de;
+  --sl-color-gray-3: #a6adc8;
+  --sl-color-gray-4: #6c7086;
+  --sl-color-gray-5: #45475a;
+  --sl-color-gray-6: #313244;
+  --sl-color-gray-7: #292a3a;
+  --sl-color-black: #1e1e2e;
+
+  --sl-color-accent-low: #3a2b52;
+  --sl-color-accent: #cba6f7;
+  --sl-color-accent-high: #f5c2e7;
+
+  --sl-color-text: var(--sl-color-gray-2);
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-text-invert: #11111b;
+  --sl-color-bg: #1e1e2e;
+  --sl-color-bg-nav: #181825;
+  --sl-color-bg-sidebar: #181825;
+  --sl-color-bg-inline-code: #313244;
+  --sl-color-bg-accent: var(--sl-color-accent);
+  --sl-color-hairline-light: #313244;
+  --sl-color-hairline: #292a3a;
+  --sl-color-hairline-shade: #11111b;
+  --sl-color-backdrop-overlay: rgba(17, 17, 27, 0.66);
+
+  --ct-surface: #181825;
+  --ct-surface-raised: #24243a;
+  --ct-code-bg: #181825;
+  --ct-muted: #a6adc8;
+}
+
+:root[data-theme="light"] {
+  /* Catppuccin Latte */
+  --sl-color-white: #4c4f69;
+  --sl-color-gray-1: #4c4f69;
+  --sl-color-gray-2: #5c5f77;
+  --sl-color-gray-3: #6c6f85;
+  --sl-color-gray-4: #8c8fa1;
+  --sl-color-gray-5: #bcc0cc;
+  --sl-color-gray-6: #e6e9ef;
+  --sl-color-gray-7: #eef1f6;
+  --sl-color-black: #ffffff;
+
+  --sl-color-accent-low: #e9d7ff;
+  --sl-color-accent: #8839ef;
+  --sl-color-accent-high: #6c1fc7;
+
+  --sl-color-text: #4c4f69;
+  --sl-color-text-accent: var(--sl-color-accent);
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #eff1f5;
+  --sl-color-bg-sidebar: #f7f8fb;
+  --sl-color-bg-inline-code: #e6e9ef;
+  --sl-color-bg-accent: var(--sl-color-accent);
+  --sl-color-hairline-light: #e6e9ef;
+  --sl-color-hairline: #dce0e8;
+  --sl-color-hairline-shade: #dce0e8;
+  --sl-color-backdrop-overlay: rgba(76, 79, 105, 0.4);
+
+  --ct-surface: #f7f8fb;
+  --ct-surface-raised: #ffffff;
+  --ct-code-bg: #eff1f5;
+  --ct-muted: #6c6f85;
+}
+
+/* Cohesive, understated chrome */
+.site-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+header.header {
+  backdrop-filter: saturate(120%) blur(8px);
+  border-bottom: 1px solid var(--sl-color-hairline-light);
+}
+
+/* Inline code + code blocks */
+:where(code):not(pre code) {
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 0.35rem;
+  padding: 0.1em 0.35em;
+}
+
+/* Buttons used by the landing page and playground */
+.ct-btn {
+  --ct-btn-bg: var(--sl-color-accent);
+  --ct-btn-fg: #11111b;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--ct-radius-sm);
+  border: 1px solid transparent;
+  background: var(--ct-btn-bg);
+  color: var(--ct-btn-fg);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease, background 0.12s ease;
+}
+.ct-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.ct-btn:active {
+  transform: translateY(0);
+}
+.ct-btn--ghost {
+  --ct-btn-bg: transparent;
+  --ct-btn-fg: var(--sl-color-white);
+  border-color: var(--sl-color-gray-5);
+}
+:root[data-theme="light"] .ct-btn--ghost {
+  --ct-btn-fg: var(--sl-color-white);
+}
+.ct-btn:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+
+/* Small status pills */
+.ct-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--sl-color-hairline-light);
+  background: var(--ct-surface-raised);
+  color: var(--sl-color-gray-2);
+  white-space: nowrap;
+}
+.ct-badge--ok {
+  color: var(--ct-green);
+  border-color: color-mix(in srgb, var(--ct-green) 40%, transparent);
+}
+.ct-badge--planned {
+  color: var(--ct-yellow);
+  border-color: color-mix(in srgb, var(--ct-yellow) 40%, transparent);
+}
+.ct-badge--wip {
+  color: var(--ct-blue);
+  border-color: color-mix(in srgb, var(--ct-blue) 40%, transparent);
+}
+.ct-badge--exp {
+  color: var(--ct-pink);
+  border-color: color-mix(in srgb, var(--ct-pink) 40%, transparent);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

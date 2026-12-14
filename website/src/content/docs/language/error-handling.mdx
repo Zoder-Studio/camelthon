@@ -1,0 +1,49 @@
+---
+title: Error handling
+description: try/catch semantics and the interpreter/native difference.
+---
+
+Camelthon supports `try`/`catch` in the interpreter. Runtime errors raised inside
+a `try` block are caught and bound to a variable in the `catch` clause.
+
+## Syntax
+
+```cmltn
+main () {
+    try {
+        !print("Executing"),
+        val x = 10 / 0,
+        !print("Unreachable"),
+    }
+    catch (error) {
+        !print(error),
+    }
+
+    try {
+        !print(undefined_name),
+    }
+    catch (e) {
+        !print("caught: " + e),
+    }
+}
+```
+
+## What is catchable
+
+Runtime errors such as division by zero or referencing an undefined variable can
+be caught. The `catch` variable receives the error message as a string.
+
+## Native builds
+
+:::caution
+`try`/`catch` is **interpreter-only**. The native backend rejects a program that
+uses `try`/`catch` with a clear error rather than compiling it incorrectly.
+
+This means a program that relies on exceptions will run with `cln run` but will
+not currently compile with `cln build`.
+:::
+
+## Error messages
+
+The interpreter reports runtime errors with source locations. See
+[Diagnostics](/reference/diagnostics/) for the message formats.

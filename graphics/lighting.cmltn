@@ -1,0 +1,24 @@
+# Camelthon Graphics Lighting
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/lighting.cmltn"),
+
+light_ambient (r, g, b, intensity) {
+    return __gfx_light_ambient(r, g, b, intensity),
+}
+
+light_directional (dx, dy, dz, r, g, b, intensity) {
+    return __gfx_light_directional(dx, dy, dz, r, g, b, intensity),
+}
+
+light_point (x, y, z, r, g, b, intensity) {
+    return __gfx_light_point(x, y, z, r, g, b, intensity),
+}
+
+light_spot (x, y, z, dx, dy, dz, r, g, b, intensity) {
+    return __gfx_light_spot(x, y, z, dx, dy, dz, r, g, b, intensity),
+}
+
+light_destroy (light) {
+    __gfx_light_destroy(light),
+}

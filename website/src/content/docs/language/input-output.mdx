@@ -1,0 +1,58 @@
+---
+title: Input & output
+description: The built-in print, printml and input directives.
+---
+
+Camelthon provides three built-in I/O directives. They are statements, so they
+end with a comma.
+
+## !print
+
+Evaluates an expression and prints its string representation followed by a
+newline.
+
+```cmltn
+main () {
+    !print("Hello"),
+    !print(42),
+    !print(true),
+}
+```
+
+## !printml
+
+Prints a multiline string with the leading empty line dropped and the common
+minimum indentation of the following lines removed. Internal blank lines are
+preserved, trailing blank lines are dropped, and the result ends with a single
+newline.
+
+```cmltn
+main () {
+    !printml("hai
+        hai lagi
+        hai lagi
+    "),
+}
+```
+
+```text
+hai
+hai lagi
+hai lagi
+```
+
+## !input
+
+Displays a prompt and returns the user's input as a string.
+
+```cmltn
+main () {
+    val name = !input("Masukkan nama: "),
+    !print("Halo " + name),
+}
+```
+
+:::note
+The Playground is ready to collect standard input for a future runtime, but it
+does not execute code in this build. See [System commands](/runtime/system-commands/).
+:::

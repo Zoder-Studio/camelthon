@@ -1,0 +1,84 @@
+---
+title: Standard library
+description: Pure-Camelthon and native-backed modules available today.
+---
+
+The standard library is intentionally small. Modules are imported with `uses`
+from `/std/...`.
+
+## Modules
+
+| Module | Import | Kind |
+| --- | --- | --- |
+| math | `/std/math.cmltn` | Pure Camelthon |
+| strings | `/std/strings.cmltn` | Pure Camelthon |
+| platform | `/std/platform.cmltn` | Native-backed |
+| net | `/std/net.cmltn` | Native-backed |
+| json | `/std/json.cmltn` | Native-backed |
+
+### math
+
+`abs`, `min`, `max`, `clamp`, `pow`, `gcd`, `factorial`, `is_prime`, `fib`.
+
+```cmltn
+uses ("/std/math.cmltn"),
+
+main () {
+    !print(abs(-7)),        # 7
+    !print(gcd(48, 36)),    # 12
+    !print(is_prime(97)),   # true
+    !print(fib(10)),
+}
+```
+
+### strings
+
+`repeat(s, n)`, `concat3(a, b, c)`.
+
+### platform
+
+`os`, `arch`, `now_ms`, `unix_time`, `env_get`, `fs_read`, `fs_write`,
+`fs_append`, `fs_exists`.
+
+```cmltn
+uses ("/std/platform.cmltn"),
+
+main () {
+    !print(os()),                 # "android" | "linux" | ...
+    !print(arch()),               # "aarch64" | "x86_64" | ...
+    !print(fs_write("a.txt", "hi")),
+    !print(fs_read("a.txt")),
+}
+```
+
+### net
+
+`tcp_connect`, `tcp_connect_timeout`, `tcp_send`, `tcp_recv`, `tcp_close`,
+`dns_lookup`, `url_encode`, `http_get`, `http_get_timeout`, `http_request`,
+`http_request_timeout`, `http_open`, `http_open_timeout`, `http_status`,
+`http_headers`, `http_read`, `http_close`.
+
+Plain TCP and HTTP/1.1 only. **TLS/HTTPS is not implemented** and returns a
+clear error.
+
+### json
+
+`json_parse`, `json_encode`, `json_get`. Objects are represented as lists of
+`[key, value]` pairs.
+
+```cmltn
+uses ("/std/json.cmltn"),
+
+main () {
+    val o = json_parse("{\"n\":42}"),
+    !print(json_get(o, "n")),   # 42
+    !print(json_encode(o)),     # {"n":42}
+}
+```
+
+:::note
+Networking and JSON are implemented once in pure C cores shared by the
+interpreter and native backends, so behavior is consistent across both. See
+[Frameworks: Networking](/frameworks/networking/) and
+[Frameworks: Database](/frameworks/database/) for what is and is not available.
+:::

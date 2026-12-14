@@ -1,0 +1,53 @@
+---
+title: First program
+description: Write, run, and build your first Camelthon program.
+---
+
+## 1. Create the file
+
+Save this as `hello.cmltn`:
+
+```cmltn
+main () {
+    val message = "Hello, Camelthon!",
+    !print(message),
+}
+```
+
+## 2. Run it
+
+```sh
+./cln run hello.cmltn
+```
+
+```text
+Hello, Camelthon!
+```
+
+## 3. Check it
+
+```sh
+./cln check hello.cmltn
+```
+
+```text
+OK: hello.cmltn is valid Camelthon
+```
+
+## 4. Build a native executable
+
+On an ARM64 host:
+
+```sh
+./cln build hello.cmltn hello
+./hello
+```
+
+## Recap
+
+- `main () { ... }` is the entry point.
+- `val` declares an immutable binding.
+- Statements end with a comma.
+- `!print(...)` writes output.
+
+Next: [Variables & types](/tutorials/variables-and-types/).

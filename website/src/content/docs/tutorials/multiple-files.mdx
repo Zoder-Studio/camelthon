@@ -1,0 +1,67 @@
+---
+title: Multiple files
+description: Share code across files with project-root imports.
+---
+
+`uses` merges another source file into your program. Paths are project-root
+absolute.
+
+## Set up the project
+
+```text
+mathdemo/
+├── .cmlroot
+├── main.cmltn
+└── lib/
+    └── math.cmltn
+```
+
+## The library file
+
+`lib/math.cmltn`:
+
+```cmltn
+square (x) {
+    return x * x,
+}
+
+cube (x) {
+    return x * x * x,
+}
+```
+
+## The program
+
+`main.cmltn`:
+
+```cmltn
+uses ("/lib/math.cmltn"),
+
+main () {
+    !print(square(6)),   # 36
+    !print(cube(3)),     # 27
+}
+```
+
+## Run it
+
+```sh
+./cln run main.cmltn
+```
+
+## Import several files or a directory
+
+```cmltn
+uses (
+    "/lib/math.cmltn",
+    "/lib/strings.cmltn"
+),
+```
+
+Or import every direct `.cmltn` file in a directory:
+
+```cmltn
+uses ("/lib/*"),
+```
+
+Next: [Native programs](/tutorials/native-programs/).

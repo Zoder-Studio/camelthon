@@ -1,0 +1,71 @@
+---
+import '../styles/theme.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { version, siteUrl } from '../data/project';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  ogType?: string;
+}
+const { title, description, path = '/', ogType = 'website' } = Astro.props;
+const canonical = new URL(path, siteUrl).toString();
+const ogImage = new URL('/og.svg', siteUrl).toString();
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#1e1e2e" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Camelthon" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('starlight-theme');
+          const theme = stored || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="ct-skip" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main"><slot /></main>
+    <SiteFooter />
+    <span hidden data-version={version}></span>
+  </body>
+</html>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--sl-color-bg); color: var(--sl-color-text); font-family: var(--sl-font); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1,h2,h3,h4 { color: var(--sl-color-white); line-height: 1.2; letter-spacing: -0.015em; }
+  code, pre, kbd { font-family: var(--sl-font-mono); }
+  a { color: var(--sl-color-text-accent); }
+  .ct-skip { position: absolute; left: -999px; top: 0; background: var(--sl-color-accent); color: #11111b; padding: 0.6rem 1rem; border-radius: 0 0 0.5rem 0; z-index: 100; }
+  .ct-skip:focus { left: 0.5rem; }
+  .ct-container { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
+  .ct-section { padding: 4rem 0; }
+  .ct-eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-accent); }
+  .ct-lead { font-size: 1.12rem; color: var(--sl-color-gray-2); max-width: 60ch; }
+  .ct-card { background: var(--ct-surface-raised, var(--sl-color-bg-nav)); border: 1px solid var(--sl-color-hairline-light); border-radius: var(--ct-radius); padding: 1.4rem; }
+  .ct-card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+  .ct-card p { margin: 0; color: var(--sl-color-gray-3); font-size: 0.92rem; }
+</style>

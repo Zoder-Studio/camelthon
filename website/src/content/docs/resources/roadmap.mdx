@@ -1,0 +1,39 @@
+---
+title: Roadmap
+description: Implemented milestones and planned work, honestly separated.
+---
+
+This roadmap reflects the repository's own planning documents
+(`ROADMAP.md`, `ECOSYSTEM_ROADMAP.md`). Items are marked by status.
+
+## Implemented
+
+- **Stage 0 bootstrap**: lexer, parser, AST, interpreter, ARM64 native backend,
+  runtime, module system, CLI, formatter, REPL.
+- **Platform foundation**: OS/arch/time/env/filesystem primitives.
+- **Networking + JSON slice**: TCP, DNS, HTTP/1.1 client, JSON parse/encode/get,
+  shared C cores used by both backends.
+- **Modules**: `uses` and `modded`, package manager with lock file and integrity.
+- **System commands**: `!command` with permissions and timeouts.
+
+## Planned (not implemented)
+
+- **Self-hosting** (Stages 1–4): port lexer/parser, interpreter, codegen to
+  Camelthon and reach a self-hosted fixed point.
+- **Advanced type system**: optional/union/generic types, aliases, inference.
+- **Pattern matching**, **CIR**, **optimizations/SIMD**.
+- **Memory management / ownership** then **concurrency/async**.
+- **Cross-compilation** beyond ARM64, and a **WebAssembly** backend.
+- **GUI**, **audio**, **GameKit**, **database**, **mobile**.
+- **Tooling**: debugger, profiler, test framework, doc generator, LSP.
+
+:::note
+**Graphics** is now implemented (see [Graphics](/frameworks/graphics/)):
+a CPU software 3D renderer with animation, PPM/PNG image output, and FFmpeg
+based MP4 video export.
+:::
+
+:::caution
+Planned items are not available. Each must ship a working, tested vertical slice
+before being documented as usable. See individual pages for honest status.
+:::

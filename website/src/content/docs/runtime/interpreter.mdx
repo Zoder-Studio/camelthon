@@ -1,0 +1,35 @@
+---
+title: Interpreter
+description: The portable tree-walking reference implementation.
+---
+
+The interpreter is the reference implementation of Camelthon. It is written in
+portable C11 and walks the parsed AST directly.
+
+## Running
+
+```sh
+./cln run hello.cmltn
+```
+
+## Characteristics
+
+- **Portable**: no architecture-specific code, so it runs anywhere a C11 build
+  works (including non-ARM64 hosts).
+- **Reference semantics**: when the interpreter and native backend differ, the
+  interpreter defines expected behavior.
+- **Full language support**: includes `try`/`catch`, which the native backend
+  does not support.
+
+## When to use it
+
+Use the interpreter for:
+
+- development and rapid iteration,
+- programs that rely on `try`/`catch`,
+- any host where native ARM64 output is not available.
+
+## Related
+
+- [Compiler](/runtime/compiler/) — native backend and its limits.
+- [Debugging](/tooling/debugging/) — diagnostics and the REPL.

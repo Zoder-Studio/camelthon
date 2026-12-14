@@ -1,0 +1,148 @@
+---
+import { version } from '../data/project';
+const year = new Date().getFullYear();
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      { href: '/introduction/', label: 'Documentation' },
+      { href: '/playground/', label: 'Playground' },
+      { href: '/examples/', label: 'Examples' },
+      { href: '/tutorials/', label: 'Tutorials' },
+    ],
+  },
+  {
+    title: 'Reference',
+    links: [
+      { href: '/reference/syntax-reference/', label: 'Syntax reference' },
+      { href: '/tooling/cli/', label: 'CLI' },
+      { href: '/runtime/standard-library/', label: 'Standard library' },
+      { href: '/reference/platform-support/', label: 'Platform support' },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { href: '/resources/roadmap/', label: 'Roadmap' },
+      { href: '/resources/changelog/', label: 'Changelog' },
+      { href: '/resources/contributing/', label: 'Contributing' },
+      { href: '/resources/development/', label: 'Development' },
+    ],
+  },
+];
+---
+<footer class="ct-footer">
+  <div class="ct-footer-inner">
+    <div class="ct-footer-brand">
+      <a class="ct-footer-logo" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" />
+        <span>Camelthon</span>
+      </a>
+      <p class="ct-footer-tag">
+        A small, indentation-based language with optional type annotations and its own
+        lexer, parser, interpreter, native compiler, runtime and package manager.
+      </p>
+      <p class="ct-footer-meta">
+        Stage 0 bootstrap · <code>v{version}</code>
+      </p>
+    </div>
+    {columns.map((col) => (
+      <nav class="ct-footer-col" aria-label={col.title}>
+        <h2>{col.title}</h2>
+        <ul>
+          {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="ct-footer-bottom">
+    <span>© {year} Camelthon. Under active development.</span>
+    <span>Built with Astro &amp; Starlight.</span>
+  </div>
+</footer>
+
+<style>
+  .ct-footer {
+    border-top: 1px solid var(--sl-color-hairline-light);
+    background: var(--ct-surface, var(--sl-color-bg-nav));
+    margin-top: 4rem;
+  }
+  .ct-footer-inner {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: 2rem;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 2rem;
+  }
+  .ct-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sl-color-white);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1.05rem;
+  }
+  .ct-footer-tag {
+    color: var(--sl-color-gray-3);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 34ch;
+    margin: 0.8rem 0;
+  }
+  .ct-footer-meta {
+    color: var(--sl-color-gray-3);
+    font-size: 0.8rem;
+    margin: 0;
+  }
+  .ct-footer-meta code {
+    font-family: var(--sl-font-mono);
+  }
+  .ct-footer-col h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sl-color-gray-3);
+    margin: 0 0 0.8rem;
+  }
+  .ct-footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .ct-footer-col a {
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .ct-footer-col a:hover {
+    color: var(--sl-color-white);
+    text-decoration: underline;
+  }
+  .ct-footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.1rem 1.25rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    color: var(--sl-color-gray-3);
+    font-size: 0.8rem;
+  }
+  @media (max-width: 52rem) {
+    .ct-footer-inner {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 34rem) {
+    .ct-footer-inner {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+</style>

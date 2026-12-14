@@ -1,0 +1,35 @@
+---
+title: Platform support
+description: Verified platforms versus planned targets.
+---
+
+This page separates what is **verified** from what is **planned**. A platform
+appearing in the roadmap is not a claim of support.
+
+## Verified
+
+| Platform | Architecture | Notes |
+| --- | --- | --- |
+| Termux on Android | `aarch64` | Bootstrap and native output both verified |
+| Hosted OS with a C11 toolchain | any | Interpreter expected to build; not officially verified |
+
+## Native target
+
+The native backend emits GNU ARM64 assembly and targets **`aarch64` only**.
+`cln build` on a non-ARM64 host is not supported.
+
+## Interpreter
+
+The interpreter is portable C11 and runs wherever the bootstrap builds. This is
+the recommended way to run Camelthon on non-ARM64 machines.
+
+## Planned targets (not supported yet)
+
+- Other native architectures (for example `x86_64`, `armv7`, Windows, macOS).
+- WebAssembly (see [WebAssembly](/advanced/webassembly/)).
+- Mobile packaging (Android/iOS) — see [Mobile](/frameworks/mobile/).
+
+:::caution
+Do not assume that a platform works because it is mentioned on the roadmap. The
+table above is the source of truth for current support.
+:::

@@ -1,0 +1,64 @@
+---
+title: Variables & types
+description: Use val, var, type annotations and the built-in types.
+---
+
+## Immutable and mutable bindings
+
+```cmltn
+main () {
+    val name = "Nasa",    # cannot be reassigned
+    var age = 20,         # can be reassigned
+
+    age = age + 1,
+    !print(name),
+    !print(age),          # 21
+}
+```
+
+## Built-in types
+
+```cmltn
+main () {
+    val text = "hello",
+    val count = 42,
+    val ratio = 3.5,
+    val ok = true,
+    val xs = [1, 2, 3],
+    val nothing = null,
+
+    !print(text),
+    !print(count),
+    !print(ratio),
+    !print(ok),
+    !print(xs),
+    !print(nothing),
+}
+```
+
+## Optional annotations
+
+```cmltn
+main () {
+    val label: string = "items",
+    val total: int = 3,
+    !print(label + ": " + total),
+}
+```
+
+## Lists
+
+```cmltn
+main () {
+    val xs = [10, 20, 30],
+    !print(xs[0]),   # 10
+    !print(xs[2]),   # 30
+}
+```
+
+## Try it
+
+Reassigning a `val` is an error. Try changing `val name` to `name = "other",`
+and run `./cln run` to see the diagnostic.
+
+Next: [Conditions & loops](/tutorials/conditions-and-loops/).

@@ -1,0 +1,49 @@
+---
+title: WebAssembly
+description: Feasibility findings and what is required to run Camelthon in the browser.
+---
+
+**Status: Investigated, not integrated.** The Playground does not execute
+Camelthon programs yet. This page records the actual technical findings.
+
+## What was investigated
+
+- The Camelthon interpreter is portable C11 and is the natural candidate for a
+  browser runtime.
+- The local toolchain has `clang` with a `wasm32` target and a `wasm-ld` linker.
+
+## Why it is not integrated yet
+
+Compiling the interpreter to WebAssembly as-is is **not** possible with the
+current environment because:
+
+1. **No WASI sysroot / emscripten libc.** `wasm-ld` is present, but there is no
+   C standard library to link against for `wasm32-wasi` or an emscripten
+   toolchain.
+2. **POSIX dependencies.** The interpreter and its linked cores use `setjmp` /
+   `longjmp` (for `try`/`catch`), `stdio`, filesystem access and (in the native
+   cores) sockets. These need a virtual filesystem and system shims in a browser
+   environment.
+3. **No networking in the browser.** The `net` module's TCP/socket layer cannot
+   run in a browser sandbox and must be stubbed or excluded.
+
+## What would be required
+
+- A reproducible build of the interpreter targeting `wasm32-wasi` (or
+  emscripten), including a WASI libc/sysroot.
+- An in-memory virtual filesystem mapped to the Playground project files.
+- Captured `stdout`/`stderr` and a stdin channel.
+- Execution limits (instruction/wall-clock caps) and cancellation.
+- `!command` disabled and networking excluded.
+
+## Playground behavior today
+
+The Playground provides a real editor, multiple files, examples, download and
+share. The **Run** action reports that the execution engine is not available in
+this build rather than pretending to execute code. See
+[Playground](/playground/).
+
+:::caution
+No browser execution of Camelthon is claimed. When the WASM runtime is built and
+tested, this page will be updated with verified instructions.
+:::

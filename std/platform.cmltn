@@ -1,0 +1,42 @@
+# Camelthon Platform API
+#
+# Camelthon-owned public interface over the native platform primitives.
+# Import with:  uses ("/std/platform.cmltn"),
+#
+# Native primitives are intentionally hidden behind the reserved "__" prefix.
+
+os () {
+    return __os(),
+}
+
+arch () {
+    return __arch(),
+}
+
+now_ms () {
+    return __now_ms(),
+}
+
+unix_time () {
+    return __unix_time(),
+}
+
+env_get (name) {
+    return __env_get(name),
+}
+
+fs_read (path) {
+    return __fs_read(path),
+}
+
+fs_write (path, content) {
+    return __fs_write(path, content),
+}
+
+fs_append (path, content) {
+    return __fs_append(path, content),
+}
+
+fs_exists (path) {
+    return __fs_exists(path),
+}

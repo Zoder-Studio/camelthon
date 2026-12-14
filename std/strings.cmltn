@@ -1,0 +1,16 @@
+# Camelthon standard library: strings (pure Camelthon subset)
+# Import with: uses ("/std/strings.cmltn"),
+
+repeat (s, n) {
+    var out = "",
+    var i = 0,
+    while (i < n) {
+        out = out + s,
+        i = i + 1,
+    }
+    return out,
+}
+
+concat3 (a, b, c) {
+    return a + b + c,
+}

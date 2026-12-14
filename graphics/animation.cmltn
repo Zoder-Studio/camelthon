@@ -1,0 +1,32 @@
+# Camelthon Graphics Animation
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/animation.cmltn"),
+
+animation_create () {
+    return __gfx_animation_create(),
+}
+
+animation_kf_position (anim, t, x, y, z) {
+    __gfx_animation_kf_position(anim, t, x, y, z),
+}
+
+animation_kf_rotation (anim, t, x, y, z) {
+    __gfx_animation_kf_rotation(anim, t, x, y, z),
+}
+
+animation_kf_scale (anim, t, x, y, z) {
+    __gfx_animation_kf_scale(anim, t, x, y, z),
+}
+
+animation_set_interpolation (anim, interp) {
+    __gfx_animation_set_interpolation(anim, interp),
+}
+
+animation_duration (anim) {
+    return __gfx_animation_duration(anim),
+}
+
+animation_destroy (anim) {
+    __gfx_animation_destroy(anim),
+}

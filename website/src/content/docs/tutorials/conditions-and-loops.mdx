@@ -1,0 +1,62 @@
+---
+title: Conditions & loops
+description: Branch with if/ifelse/else and repeat work with loops.
+---
+
+## Conditions
+
+```cmltn
+main () {
+    val score = 85,
+    if (score >= 90) {
+        !print("Excellent"),
+    }
+    ifelse (score >= 75) {
+        !print("Good"),
+    }
+    ifelse (score >= 60) {
+        !print("Passed"),
+    }
+    else {
+        !print("Failed"),
+    }
+}
+```
+
+## while
+
+```cmltn
+main () {
+    var i = 0,
+    while (i < 3) {
+        !print(i),
+        i = i + 1,
+    }
+}
+```
+
+## loop
+
+```cmltn
+main () {
+    loop (3) {
+        !print("Hello"),
+    }
+}
+```
+
+## Combining them
+
+```cmltn
+main () {
+    var total = 0,
+    var i = 1,
+    while (i <= 5) {
+        total = total + i,
+        i = i + 1,
+    }
+    !print(total),   # 15
+}
+```
+
+Next: [Functions](/tutorials/functions/).

@@ -1,0 +1,17 @@
+# Camelthon Graphics Video Export
+#
+# Public API over the __gfx_* primitives.
+# FFmpeg is used as an external encoder.
+# Import with:  uses ("/graphics/video.cmltn"),
+
+video_export (scene, camera, path, w, h, fps, duration) {
+    return __gfx_video_export(scene, camera, path, w, h, fps, duration),
+}
+
+ffmpeg_available () {
+    return __gfx_ffmpeg_available(),
+}
+
+last_error () {
+    return __gfx_last_error(),
+}

@@ -1,0 +1,78 @@
+---
+title: Operators
+description: Arithmetic, comparison, boolean logic and string operators.
+---
+
+## Arithmetic
+
+| Operator | Meaning | Example | Result |
+| --- | --- | --- | --- |
+| `+` | addition / string concat | `2 + 3` | `5` |
+| `-` | subtraction | `7 - 2` | `5` |
+| `*` | multiplication | `3 * 4` | `12` |
+| `/` | division | `7 / 2` | `3` |
+| `%` | modulo | `10 % 3` | `1` |
+
+Integer division truncates toward zero. When either operand is a `float`, the
+result is a `float`:
+
+```cmltn
+main () {
+    !print(7 / 2),        # 3
+    !print(7.0 / 2.0),    # 3.5
+    !print(10 % 3),       # 1
+}
+```
+
+## String concatenation
+
+`+` concatenates strings:
+
+```cmltn
+main () {
+    val name = "Camelthon",
+    !print("Hello, " + name + "!"),
+}
+```
+
+## Comparison
+
+| Operator | Meaning |
+| --- | --- |
+| `==` | equal |
+| `!=` | not equal |
+| `<` | less than |
+| `>` | greater than |
+| `<=` | less than or equal |
+| `>=` | greater than or equal |
+
+Camelthon also accepts UTF-8 aliases:
+
+- `«»` means not equal (`!=`)
+- `«=»` means less than or equal (`<=`)
+
+## Boolean logic
+
+Use the keyword operators `and`, `or` and `not`:
+
+```cmltn
+main () {
+    val adult = true,
+    val member = false,
+    if (adult and not member) {
+        !print("adult non-member"),
+    }
+    if (adult or member) {
+        !print("allowed"),
+    }
+}
+```
+
+## Unary minus
+
+```cmltn
+main () {
+    val x = 5,
+    !print(-x),   # -5
+}
+```

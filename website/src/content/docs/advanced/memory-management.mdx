@@ -1,0 +1,32 @@
+---
+title: Memory management
+description: Current memory behavior and the planned ownership/GC work.
+---
+
+**Status: Planned.** Camelthon does not yet expose a memory-management model to
+programs. This page describes the current situation honestly.
+
+## Today
+
+- The interpreter and the native runtime use C allocation internally.
+- Language programs do not manage memory explicitly; there is no `alloc`/`free`
+  surface in the language.
+- There is no garbage collector exposed to programs and no ownership/lifetime
+  analysis.
+
+The interpreter frees evaluation values as it goes, and the native runtime is
+minimal. Programs cannot currently express manual allocation.
+
+## Planned
+
+The roadmap sequences memory management before concurrency so that safety
+guarantees can be built on a defined model:
+
+- a defined ownership/lifetime model (or a GC) for the interpreter,
+- leak-detection diagnostics,
+- a memory model suitable for concurrency.
+
+:::caution
+These capabilities do not exist yet. Do not rely on any memory API: none is
+implemented. See the [Roadmap](/resources/roadmap/).
+:::

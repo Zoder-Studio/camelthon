@@ -1,0 +1,14 @@
+# Build outputs
+/cln
+*.o
+*.s
+*_native
+*.bin
+
+# Test scratch
+/tests/.tmp/
+/tests/project/
+
+# Editor / OS
+*.swp
+.DS_Store

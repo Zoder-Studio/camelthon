@@ -1,0 +1,69 @@
+---
+title: Conditions
+description: if, ifelse and else chains.
+---
+
+Camelthon uses `if`, `ifelse` and `else`. Conditions are written in parentheses
+and bodies use braces.
+
+## Basic form
+
+```cmltn
+main () {
+    val score = 85,
+    if (score >= 60) {
+        !print("Passed"),
+    }
+}
+```
+
+## Chaining with `ifelse`
+
+```cmltn
+main () {
+    val score = 85,
+    if (score >= 90) {
+        !print("Excellent"),
+    }
+    ifelse (score >= 75) {
+        !print("Good"),
+    }
+    ifelse (score >= 60) {
+        !print("Passed"),
+    }
+    else {
+        !print("Failed"),
+    }
+}
+```
+
+Note that `ifelse` and `else` attach as continuations of the same chain, and no
+trailing comma follows their closing braces.
+
+## Truthiness
+
+In the interpreter, a condition is true when it is a `true` boolean or a
+non-zero integer. Other value types are false in the interpreter:
+
+```cmltn
+main () {
+    if (1) {
+        !print("non-zero is true"),
+    }
+    if (0) {
+        !print("not printed"),
+    }
+}
+```
+
+## Scoping reminder
+
+An `if` body does not create a new variable scope. See
+[Variables](/language/variables/#scoping).
+
+:::caution
+Prefer explicit boolean expressions for conditions. The interpreter only treats
+`true` and non-zero integers as true. The native runtime also treats non-zero
+floats as true, and any string or list value is true regardless of emptiness.
+Using booleans avoids this backend difference.
+:::

@@ -1,0 +1,39 @@
+---
+title: Formatter
+description: Normalizing indentation and spacing with cln fmt.
+---
+
+`cln fmt <file.cmltn>` formats a source file **in place**. It normalizes
+indentation to 4-space levels and strips trailing whitespace while preserving
+string contents (including multiline strings) and comments.
+
+## Usage
+
+```sh
+./cln fmt hello.cmltn
+```
+
+Output:
+
+```text
+Formatted hello.cmltn
+```
+
+## Behavior
+
+- Re-indents lines from brace nesting using 4 spaces per level.
+- Strips trailing whitespace.
+- Preserves the contents of multiline strings and comments verbatim.
+- Is idempotent: formatting an already-formatted file produces no changes.
+
+:::note
+The formatter is intentionally conservative. It is not a full pretty-printer and
+does not reformat every possible construct; it focuses on consistent
+indentation.
+:::
+
+## In the Playground
+
+The Playground exposes a **Format** action that applies indentation and
+trailing-whitespace normalization in the browser. It is a convenience
+implementation; for guaranteed formatting, run `cln fmt` locally.

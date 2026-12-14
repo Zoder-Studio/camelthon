@@ -1,0 +1,42 @@
+---
+title: Contributing
+description: How to contribute to Camelthon.
+---
+
+Contributions are welcome once a repository location is configured for this site.
+This page describes the process without assuming a specific hosting URL.
+
+## Before you start
+
+1. Build the toolchain from source and run the test suite:
+
+   ```sh
+   make
+   make test
+   ```
+
+2. Make sure `Results: 108 passed, 0 failed` (or better) before and after your
+   change.
+
+## Guidelines
+
+- Keep changes focused and consistent with the existing C11 style.
+- Preserve existing `run`/`build`/`check`/`fmt` behavior unless the change is
+  explicitly about that behavior.
+- Add or update tests for behavioral changes.
+- Update documentation when behavior changes; label planned features clearly.
+- Do not present unimplemented features as working.
+
+## Areas that need work
+
+See the [Roadmap](/resources/roadmap/). Good starting points are tooling,
+diagnostics, additional tests, and documentation accuracy.
+
+## Reporting issues
+
+Include:
+
+- the Camelthon version (`cln version`),
+- host platform and architecture,
+- a minimal reproducing `.cmltn` file,
+- the exact command and output.

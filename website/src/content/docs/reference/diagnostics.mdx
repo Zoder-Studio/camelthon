@@ -1,0 +1,64 @@
+---
+title: Diagnostics
+description: Common error messages and what they mean.
+---
+
+Camelthon reports errors with source locations where possible. The exact wording
+below is taken from the current implementation.
+
+## Indentation
+
+| Message | Meaning |
+| --- | --- |
+| `Tabs are forbidden by default` | Replace tabs with 4 spaces |
+| `Inconsistent indentation level; must be multiples of 4 spaces` | Fix the leading whitespace |
+
+## Statements
+
+| Message | Meaning |
+| --- | --- |
+| `Expected ',' at the end of simple statement` | Add the trailing comma |
+| `Expected '{' to start block` / `Expected '}' to end block` | Balance braces |
+| `Expected '(' after ...` | A construct is missing its opening parenthesis |
+
+## Quoted list declarations
+
+| Message | Meaning |
+| --- | --- |
+| `Expected quoted project path in uses(...)` | Paths must be quoted |
+| `Expected quoted module name in modded(...)` | Names must be quoted |
+| `Empty uses() declaration` / `Empty modded() declaration` | Provide at least one entry |
+| `Duplicate uses entry '...'` / `Duplicate modded entry '...'` | Remove the duplicate |
+| `Expected ',' after uses(...)` / `Expected ',' after modded(...)` | Add the comma after the closing parenthesis |
+
+## Imports and modules
+
+| Message | Meaning |
+| --- | --- |
+| `import not found: '...'` | The path does not resolve to a file |
+| `relative import '...' is not allowed` | Use a project-root path starting with `/` |
+| `... escapes the project root (path traversal is not allowed)` | Remove `..` |
+| `invalid file extension ... only .cmltn is supported` | Fix the extension |
+| `circular dependency detected` | Break the import cycle |
+| `duplicate declaration '...'` | Two definitions share a name |
+| `Module '...' declared by modded() is not installed.` | Run `cln mod add` then `cln mod install` |
+
+## Runtime
+
+| Message | Meaning |
+| --- | --- |
+| `Division by zero` | Guard the divisor |
+| `Undefined variable name` | Declare the variable before use |
+| `Cannot reassign immutable variable 'val'` | Use `var` for mutable values |
+| `Type mismatch in variable declaration (...)` | Value does not match the annotation |
+| `List index out of range` / `String index out of range` | Check the index |
+| `!command requires a 'uses:' argument` | Provide the command string |
+| `Permission denied: permission 'system.command' is required for !command` | Grant `system.command` in `.cmlcfg` |
+
+## Native backend
+
+| Message | Meaning |
+| --- | --- |
+| `Native backend error: ...` | The construct is unsupported natively |
+| `try`/`catch` rejected | Use `cln run` instead |
+| `Native backend: assembler/linker failed.` | Check that `clang`/linker is available |

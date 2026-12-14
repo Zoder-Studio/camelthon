@@ -1,0 +1,38 @@
+---
+title: Learning path
+description: A guided sequence for learning Camelthon.
+---
+
+These tutorials build on each other. Each one uses only features that are
+implemented and verified in the current toolchain.
+
+## Path
+
+1. [First program](/tutorials/first-program/) — run and build a minimal program.
+2. [Variables & types](/tutorials/variables-and-types/) — `val`, `var`, and the
+   built-in types.
+3. [Conditions & loops](/tutorials/conditions-and-loops/) — `if`/`ifelse`/`else`,
+   `while`, `loop`.
+4. [Functions](/tutorials/functions/) — parameters, return values, recursion.
+5. [Multiple files](/tutorials/multiple-files/) — sharing code with `uses`.
+6. [Native programs](/tutorials/native-programs/) — building an executable.
+
+## Before you start
+
+Build the toolchain from the repository root:
+
+```sh
+make
+```
+
+Then confirm it works:
+
+```sh
+./cln version
+./cln run examples/hello.cmltn
+```
+
+:::tip
+Keep `cln check` handy. Running `./cln check file.cmltn` validates a program
+(including imports) without executing it.
+:::

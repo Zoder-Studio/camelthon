@@ -1,0 +1,72 @@
+---
+title: Types
+description: The built-in value types and how Camelthon checks them.
+---
+
+Camelthon is statically typed when annotations are present and uses runtime
+values underneath. The built-in types are:
+
+| Type | Example | Notes |
+| --- | --- | --- |
+| `string` | `"text"` | UTF-8 text |
+| `int` | `42` | 64-bit integer |
+| `float` | `3.14` | floating point |
+| `bool` | `true`, `false` | boolean |
+| `list` | `[1, 2, "three"]` | ordered, may mix element types |
+| `null` | `null` | absence of a value |
+
+## Literals
+
+```cmltn
+main () {
+    val s = "hello",
+    val i = 42,
+    val f = 3.14,
+    val b = true,
+    val xs = [1, 2, 3],
+    val empty = null,
+    !print(s),
+    !print(i),
+    !print(f),
+    !print(b),
+    !print(xs),
+    !print(empty),
+}
+```
+
+## Lists and indexing
+
+Lists are ordered and indexed from `0`:
+
+```cmltn
+main () {
+    val xs = [10, 20, 30],
+    !print(xs[0]),   # 10
+    !print(xs[2]),   # 30
+}
+```
+
+## Type annotations
+
+Annotations are optional. When provided, they are checked:
+
+```cmltn
+main () {
+    val count: int = 5,
+    val label: string = "items",
+    !print(label),
+}
+```
+
+A mismatch such as `val x: int = "text",` raises a type error.
+
+## Numeric mixing
+
+Binary numeric operators accept `int`/`float` mixes and promote the result to
+`float`. Integer division truncates toward zero (see [Operators](/language/operators/)).
+
+:::note
+There is no dedicated map/struct type in the current language. The JSON API
+represents objects as lists of `[key, value]` pairs; see the
+[standard library](/runtime/standard-library/).
+:::

@@ -1,0 +1,43 @@
+---
+title: Testing
+description: The end-to-end test suite and how to run it.
+---
+
+Camelthon uses an end-to-end bash test suite that exercises the CLI, the
+interpreter, the native backend, the module system, and the standard library.
+
+## Run the suite
+
+```sh
+make test
+# or directly:
+bash tests/run_tests.sh
+```
+
+A successful run ends with a summary such as:
+
+```text
+Results: 108 passed, 0 failed
+```
+
+## What it covers
+
+- CLI behavior (`version`, `help`, error cases).
+- Parsing and formatting.
+- Configuration parsing.
+- The module system (add, install, locks, integrity, removal).
+- `uses`/`modded` syntax and error handling.
+- Interpreter and native execution parity for supported programs.
+- Native rejection of unsupported `try`/`catch`.
+- Platform, networking and JSON primitives (interpreter and native).
+
+## Writing new tests
+
+The suite is a plain shell script. Tests create isolated temporary projects and
+assert on exit codes and output. Keeping tests in the repository ensures the
+bootstrap and native backends stay aligned.
+
+:::note
+Some tests (networking) start a small local C fixture server. They do not require
+internet access.
+:::

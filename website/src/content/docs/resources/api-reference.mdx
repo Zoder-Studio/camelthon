@@ -1,0 +1,48 @@
+---
+title: API reference
+description: Standard library function reference that currently exists.
+---
+
+The public API is the Camelthon standard library under `std/`. There is no
+separate C API for user programs yet.
+
+## std/math.cmltn
+
+| Function | Signature |
+| --- | --- |
+| `abs` | `abs(x)` |
+| `min` | `min(a, b)` |
+| `max` | `max(a, b)` |
+| `clamp` | `clamp(x, lo, hi)` |
+| `pow` | `pow(base, exp)` |
+| `gcd` | `gcd(a, b)` |
+| `factorial` | `factorial(n)` |
+| `is_prime` | `is_prime(n)` |
+| `fib` | `fib(n)` |
+
+## std/strings.cmltn
+
+| Function | Signature |
+| --- | --- |
+| `repeat` | `repeat(s, n)` |
+| `concat3` | `concat3(a, b, c)` |
+
+## std/platform.cmltn
+
+`os()`, `arch()`, `now_ms()`, `unix_time()`, `env_get(name)`, `fs_read(path)`,
+`fs_write(path, content)`, `fs_append(path, content)`, `fs_exists(path)`.
+
+## std/net.cmltn
+
+`tcp_connect`, `tcp_connect_timeout`, `tcp_send`, `tcp_recv`, `tcp_close`,
+`dns_lookup`, `url_encode`, `http_get`, `http_get_timeout`, `http_request`,
+`http_request_timeout`, `http_open`, `http_open_timeout`, `http_status`,
+`http_headers`, `http_read`, `http_close`.
+
+## std/json.cmltn
+
+`json_parse(text)`, `json_encode(value)`, `json_get(object, key)`.
+
+:::note
+Function signatures above are the Camelthon-level wrappers. See
+[Standard library](/runtime/standard-library/) for examples and behavioral notes.

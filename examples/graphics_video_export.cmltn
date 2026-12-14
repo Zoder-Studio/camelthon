@@ -1,0 +1,55 @@
+# Example 7: MP4 video export
+#
+# Full pipeline: scene -> animation -> renderer -> frames -> FFmpeg -> MP4.
+#
+# Run: ./cln run examples/graphics_video_export.cmltn
+
+uses ("/graphics/core.cmltn"),
+uses ("/graphics/geometry.cmltn"),
+uses ("/graphics/camera.cmltn"),
+uses ("/graphics/scene.cmltn"),
+uses ("/graphics/renderer.cmltn"),
+uses ("/graphics/image.cmltn"),
+uses ("/graphics/materials.cmltn"),
+uses ("/graphics/lighting.cmltn"),
+uses ("/graphics/animation.cmltn"),
+uses ("/graphics/video.cmltn"),
+
+main () {
+    val ff = ffmpeg_available(),
+    !print("ffmpeg_available:"),
+    !print(ff),
+
+    val scene = scene_create(),
+    val camera = camera_perspective(60, 0.1, 100),
+    camera_set_position(camera, 0, 0, 6),
+
+    val cube = cube_create(1.5),
+    val mat = material_create(0.2, 0.6, 1.0, 0.3, 0.8, 0.5, 32.0),
+    mesh_set_material(cube, mat),
+    mesh_set_position(cube, 0, 0, 0),
+
+    val anim = animation_create(),
+    animation_kf_rotation(anim, 0, 0, 0, 0),
+    animation_kf_rotation(anim, 5, 0, 360, 0),
+    animation_set_interpolation(anim, 0),
+    mesh_set_animation(cube, anim),
+
+    val light = light_directional(0, -1, -1, 1, 1, 1, 0.8),
+
+    scene_add_mesh(scene, cube),
+    scene_add_camera(scene, camera),
+    scene_add_light(scene, light),
+
+    val dur = animation_duration(anim),
+    !print("duration:"),
+    !print(dur),
+
+    val result = video_export(scene, camera, "gfx_video_export.mp4", 640, 480, 30, dur),
+    !print("export_ok:"),
+    !print(result[0]),
+    !print("frames:"),
+    !print(result[1]),
+    !print("checksum:"),
+    !print(result[2]),
+}

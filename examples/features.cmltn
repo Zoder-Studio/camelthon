@@ -1,0 +1,62 @@
+# Feature smoke test
+add (a, b) {
+    return a + b,
+}
+
+fact (n) {
+    if (n <= 1) {
+        return 1,
+    }
+    return n * fact(n - 1),
+}
+
+main () {
+    val name: string = "Nasa",
+    var age: int = 20,
+    val height: float = 170.5,
+    val active: bool = true,
+    val numbers: list = [1, 2, 3],
+    val empty = null,
+
+    age = 13,
+    !print(name),
+    !print(age),
+    !print(height),
+    !print(active),
+    !print(numbers),
+    !print(empty),
+
+    val result = add(10, 20),
+    !print(result),
+    !print(fact(5)),
+
+    val score = 85,
+    if (score >= 90) {
+        !print("Excellent"),
+    }
+    ifelse (score >= 75) {
+        !print("Good"),
+    }
+    ifelse (score >= 60) {
+        !print("Passed"),
+    }
+    else {
+        !print("Failed"),
+    }
+
+    var i = 0,
+    while (i < 3) {
+        !print(i),
+        i = i + 1,
+    }
+
+    loop (3) {
+        !print("Hello"),
+    }
+
+    val concat = "Hello " + name,
+    !print(concat),
+    !print(10 % 3),
+    !print(7 / 2),
+    !print(7.0 / 2.0),
+}

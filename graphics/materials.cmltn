@@ -1,0 +1,20 @@
+# Camelthon Graphics Materials
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/materials.cmltn"),
+
+material_create (r, g, b, ambient, diffuse, specular, shininess) {
+    return __gfx_material_create(r, g, b, ambient, diffuse, specular, shininess),
+}
+
+material_set_texture (material, texture) {
+    __gfx_material_set_texture(material, texture),
+}
+
+material_set_uv_scale (material, scale) {
+    __gfx_material_set_uv_scale(material, scale),
+}
+
+material_destroy (material) {
+    __gfx_material_destroy(material),
+}

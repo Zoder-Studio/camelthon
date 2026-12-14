@@ -1,0 +1,373 @@
+---
+// Custom documentation search. Pagefind cannot run on this build host, so the
+// site generates /search-index.json at build time and this component provides
+// a keyboard-accessible modal search over it.
+const base = import.meta.env.BASE_URL;
+const indexPath = `${base.endsWith('/') ? base : base + '/'}search-index.json`;
+---
+
+<ct-search data-index={indexPath}>
+  <button
+    type="button"
+    class="ct-search-trigger"
+    data-open
+    aria-label="Search documentation"
+    aria-keyshortcuts="Control+K"
+  >
+    <svg class="ct-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <span class="ct-search-label">Search</span>
+    <kbd class="ct-search-kbd"><kbd>Ctrl</kbd><kbd>K</kbd></kbd>
+  </button>
+
+  <dialog class="ct-search-dialog" aria-label="Search documentation">
+    <div class="ct-search-frame">
+      <div class="ct-search-field">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          class="ct-search-input"
+          placeholder="Search Camelthon docs…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-controls="ct-search-results"
+          aria-autocomplete="list"
+        />
+        <button type="button" class="ct-search-close" data-close aria-label="Close search">Esc</button>
+      </div>
+      <div class="ct-search-results" id="ct-search-results" role="listbox" aria-label="Results"></div>
+      <div class="ct-search-hint" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+  </dialog>
+</ct-search>
+
+<style is:global>
+  ct-search .ct-search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    background: var(--ct-surface-raised, var(--sl-color-bg-nav));
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+    font-size: var(--sl-text-sm, 0.875rem);
+  }
+  ct-search .ct-search-trigger:hover {
+    color: var(--sl-color-white);
+    border-color: var(--sl-color-accent);
+  }
+  ct-search .ct-search-kbd {
+    display: inline-flex;
+    gap: 0.15rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.7rem;
+  }
+  ct-search .ct-search-kbd kbd,
+  ct-search .ct-search-hint kbd {
+    border: 1px solid var(--sl-color-hairline-light);
+    border-bottom-width: 2px;
+    border-radius: 0.3rem;
+    padding: 0 0.3rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-gray-2);
+  }
+  ct-search .ct-search-label {
+    white-space: nowrap;
+  }
+  @media (max-width: 50rem) {
+    ct-search .ct-search-label,
+    ct-search .ct-search-kbd {
+      display: none;
+    }
+    ct-search .ct-search-trigger {
+      padding: 0.45rem;
+    }
+  }
+
+  ct-search .ct-search-dialog {
+    margin: auto;
+    padding: 0;
+    width: min(44rem, calc(100vw - 2rem));
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.9rem;
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-text);
+    box-shadow: var(--ct-shadow, 0 20px 60px rgba(0, 0, 0, 0.5));
+  }
+  ct-search .ct-search-dialog::backdrop {
+    background: var(--sl-color-backdrop-overlay);
+    backdrop-filter: blur(2px);
+  }
+  ct-search .ct-search-frame {
+    display: flex;
+    flex-direction: column;
+    max-height: min(70vh, 40rem);
+  }
+  ct-search .ct-search-field {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+    color: var(--sl-color-gray-3);
+  }
+  ct-search .ct-search-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-lg, 1.05rem);
+    outline: none;
+  }
+  ct-search .ct-search-close {
+    border: 1px solid var(--sl-color-hairline-light);
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    border-radius: 0.35rem;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+  ct-search .ct-search-results {
+    overflow-y: auto;
+    padding: 0.4rem;
+  }
+  ct-search .ct-result {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: var(--sl-color-text);
+  }
+  ct-search .ct-result:hover,
+  ct-search .ct-result[aria-selected='true'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+  }
+  ct-search .ct-result-title {
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  ct-search .ct-result-desc {
+    font-size: var(--sl-text-sm, 0.85rem);
+    color: var(--sl-color-gray-3);
+    margin-top: 0.15rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  ct-search .ct-result mark {
+    background: transparent;
+    color: var(--sl-color-accent);
+    font-weight: 700;
+  }
+  ct-search .ct-search-empty {
+    padding: 1.2rem 0.9rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm, 0.9rem);
+  }
+  ct-search .ct-search-hint {
+    display: flex;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    color: var(--sl-color-gray-3);
+    font-size: 0.72rem;
+  }
+  ct-search .ct-search-hint span {
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: center;
+  }
+</style>
+
+<script>
+  type IndexItem = { title: string; description: string; url: string; text: string };
+
+  class CtSearch extends HTMLElement {
+    private index: IndexItem[] | null = null;
+    private loading: Promise<void> | null = null;
+    private active = -1;
+    private trigger!: HTMLButtonElement;
+    private dialog!: HTMLDialogElement;
+    private input!: HTMLInputElement;
+    private results!: HTMLElement;
+    private indexUrl = '';
+
+    connectedCallback() {
+      this.indexUrl = this.dataset.index || '/search-index.json';
+      this.trigger = this.querySelector('[data-open]')!;
+      this.dialog = this.querySelector('dialog')!;
+      this.input = this.querySelector('.ct-search-input')!;
+      this.results = this.querySelector('.ct-search-results')!;
+
+      this.trigger.addEventListener('click', () => this.open());
+      this.querySelector('[data-close]')?.addEventListener('click', () => this.dialog.close());
+      this.dialog.addEventListener('click', (e) => {
+        if (e.target === this.dialog) this.dialog.close();
+      });
+      this.dialog.addEventListener('close', () => {
+        this.input.value = '';
+        this.results.innerHTML = '';
+        this.active = -1;
+        this.trigger.focus({ preventScroll: true });
+      });
+
+      this.input.addEventListener('input', () => this.run(this.input.value));
+      this.input.addEventListener('keydown', (e) => this.onKey(e));
+
+      document.addEventListener('keydown', (e) => {
+        const isK = e.key === 'k' || e.key === 'K';
+        if (isK && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          this.dialog.open ? this.dialog.close() : this.open();
+          return;
+        }
+        if (e.key === '/' && !this.isTyping(e.target)) {
+          e.preventDefault();
+          this.open();
+        }
+      });
+    }
+
+    private isTyping(target: EventTarget | null): boolean {
+      const el = target as HTMLElement | null;
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    }
+
+    private async load() {
+      if (this.index || this.loading) return this.loading ?? undefined;
+      this.loading = fetch(this.indexUrl)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((data: IndexItem[]) => {
+          this.index = Array.isArray(data) ? data : [];
+        })
+        .catch(() => {
+          this.index = [];
+        })
+        .finally(() => {
+          this.loading = null;
+        });
+      return this.loading;
+    }
+
+    async open() {
+      if (!this.dialog.open) this.dialog.showModal();
+      this.input.focus();
+      await this.load();
+      this.run(this.input.value);
+    }
+
+    private tokens(q: string): string[] {
+      return q.toLowerCase().split(/\s+/).filter(Boolean);
+    }
+
+    private run(query: string) {
+      const tokens = this.tokens(query);
+      this.active = -1;
+      if (!this.index || tokens.length === 0) {
+        this.results.innerHTML = '';
+        return;
+      }
+      const scored: { item: IndexItem; score: number }[] = [];
+      for (const item of this.index) {
+        const title = item.title.toLowerCase();
+        const desc = item.description.toLowerCase();
+        const text = item.text.toLowerCase();
+        let score = 0;
+        let missing = false;
+        for (const t of tokens) {
+          let s = 0;
+          if (title.includes(t)) s += 12;
+          if (desc.includes(t)) s += 6;
+          if (text.includes(t)) s += 2;
+          if (s === 0) {
+            missing = true;
+            break;
+          }
+          score += s;
+        }
+        if (!missing && score > 0) scored.push({ item, score });
+      }
+      scored.sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title));
+      this.render(scored.slice(0, 20).map((s) => s.item), tokens);
+    }
+
+    private highlight(text: string, tokens: string[]): string {
+      let out = this.escape(text);
+      for (const t of tokens) {
+        const re = new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
+        out = out.replace(re, '<mark>$1</mark>');
+      }
+      return out;
+    }
+
+    private escape(s: string): string {
+      return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    }
+
+    private render(items: IndexItem[], tokens: string[]) {
+      if (items.length === 0) {
+        this.results.innerHTML = `<div class="ct-search-empty">No results for “${this.escape(tokens.join(' '))}”.</div>`;
+        return;
+      }
+      this.results.innerHTML = items
+        .map(
+          (item, i) => `
+          <a class="ct-result" href="${item.url}" role="option" aria-selected="false" data-idx="${i}">
+            <div class="ct-result-title">${this.highlight(item.title, tokens)}</div>
+            ${item.description ? `<div class="ct-result-desc">${this.highlight(item.description, tokens)}</div>` : ''}
+          </a>`
+        )
+        .join('');
+      this.results.querySelectorAll<HTMLAnchorElement>('.ct-result').forEach((el, i) => {
+        el.addEventListener('mousemove', () => this.setActive(i));
+      });
+    }
+
+    private setActive(i: number) {
+      const links = Array.from(this.results.querySelectorAll<HTMLAnchorElement>('.ct-result'));
+      if (links.length === 0) return;
+      this.active = (i + links.length) % links.length;
+      links.forEach((el, idx) => el.setAttribute('aria-selected', idx === this.active ? 'true' : 'false'));
+      links[this.active]?.scrollIntoView({ block: 'nearest' });
+    }
+
+    private onKey(e: KeyboardEvent) {
+      const links = this.results.querySelectorAll<HTMLAnchorElement>('.ct-result');
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.setActive(this.active + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.setActive(this.active - 1);
+      } else if (e.key === 'Enter') {
+        const target = links[this.active] ?? links[0];
+        if (target) {
+          e.preventDefault();
+          target.click();
+          this.dialog.close();
+        }
+      }
+    }
+  }
+
+  if (!customElements.get('ct-search')) {
+    customElements.define('ct-search', CtSearch);
+  }
+</script>

@@ -1,0 +1,62 @@
+---
+title: Configuration
+description: The .cmlcfg configuration format, including permissions.
+---
+
+Project configuration lives in `.cmlcfg`, using a small indentation-based format
+(no external YAML/JSON dependency). Running `cln init` creates a default file.
+
+## Default `.cmlcfg`
+
+```text
+camelthon:
+    version: 0.1.0
+
+compiler:
+    enabled: true
+    optimization: 0
+
+interpreter:
+    enabled: true
+
+format:
+    indentation: 4
+    tab: false
+
+runtime:
+    name: default
+
+permissions:
+    system.command: false
+    system.command.timeout_ms: 30000
+```
+
+## Format rules
+
+1. Lines at column 0 ending with `:` define section headers.
+2. Indented `key: value` pairs define settings.
+3. Values may be strings, integers, floats or booleans (`true`/`false`).
+4. Lines whose first non-space character is `#` are comments; inline comments are
+   not supported.
+
+## Permissions
+
+The `permissions` section controls privileged capabilities:
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `system.command` | bool | `false` | Allow `!command(...)` to run shell commands |
+| `system.command.timeout_ms` | int | `30000` | Default command timeout in milliseconds |
+
+See [System commands](/runtime/system-commands/) for the `!command` API.
+
+## Inspecting configuration
+
+`cln config` reads `.cmlcfg` and prints the parsed configuration:
+
+```sh
+./cln config
+./cln config path/to/.cmlcfg
+```
+
+If the file is missing, the built-in defaults are shown instead.

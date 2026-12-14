@@ -1,0 +1,55 @@
+---
+title: Philosophy
+description: The design principles behind Camelthon, and which of them are realized today.
+---
+
+Camelthon is built around a small set of ideas. Some are fully realized in the
+current Stage 0 bootstrap; others are long-term goals. They are listed here so
+it is always clear which is which.
+
+## Design principles
+
+### Explicit over implicit
+
+- Indentation is significant and fixed at **4 spaces**. Tabs are rejected.
+- Simple statements end with a **mandatory comma**. There is no automatic
+  semicolon insertion or "optional comma" rule to reason about.
+- Declarations are explicit: `val` for immutable bindings, `var` for mutable
+  ones.
+
+### A small, understandable core
+
+The language has a compact set of statements and expressions. The reference
+implementation is a tree-walking interpreter written in portable C11, and the
+native backend emits GNU ARM64 assembly. Both backends share the same parser and
+the same runtime primitives, so semantics stay aligned.
+
+### Honest tooling
+
+The compiler tells you what it can and cannot do. For example, `try`/`catch` is
+interpreter-only, and the native backend reports a clear error instead of
+silently miscompiling. Features that do not exist are documented as **Planned**,
+never presented as working.
+
+### Gradual growth toward self-hosting
+
+The long-term goal is a self-hosted compiler (see the
+[roadmap](/resources/roadmap/)). The C bootstrap exists to make that possible:
+it fixes the language semantics first, then the toolchain can be ported stage by
+stage.
+
+## What this means in practice
+
+| Principle | Realized today |
+| --- | --- |
+| Strict indentation and commas | Yes |
+| Explicit declarations | Yes |
+| Interpreter + native backends | Yes (native is ARM64-only) |
+| Honest diagnostics | Yes |
+| Self-hosting | Not yet |
+
+:::note
+Camelthon is intentionally not trying to be everything at once. The language,
+toolchain and standard library are developed as working, tested vertical slices
+rather than a wide surface of half-finished features.
+:::

@@ -1,0 +1,168 @@
+---
+import { Code } from 'astro:components';
+import LandingLayout from '../layouts/LandingLayout.astro';
+import { encodeProject } from '../playground/project';
+
+const rawExamples = import.meta.glob('../../../examples/*.cmltn', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+const rawStd = import.meta.glob('../../../std/*.cmltn', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+const stdByName = new Map<string, string>();
+for (const [path, content] of Object.entries(rawStd)) {
+  const name = path.split('/').pop();
+  if (name) stdByName.set(name, content);
+}
+
+interface Meta {
+  title: string;
+  description: string;
+  tags: string[];
+}
+
+const meta: Record<string, Meta> = {
+  'hello.cmltn': {
+    title: 'Hello World',
+    description: 'Define main and print one line. The smallest complete Camelthon program.',
+    tags: ['Basics', 'Interpreter'],
+  },
+  'features.cmltn': {
+    title: 'Language feature tour',
+    description: 'Types, annotations, arithmetic, lists, conditionals, while and loop, functions and recursion.',
+    tags: ['Language', 'Interpreter'],
+  },
+  'stdlib.cmltn': {
+    title: 'Standard library',
+    description: 'Math and string helpers implemented in pure Camelthon and imported with uses.',
+    tags: ['Stdlib', 'Interpreter'],
+  },
+  'printml.cmltn': {
+    title: 'Multiline output',
+    description: '!printml renders a multiline string with the leading blank line and common indentation removed.',
+    tags: ['Output'],
+  },
+  'input.cmltn': {
+    title: 'Reading input',
+    description: 'Read a line from standard input with !input, then print a greeting.',
+    tags: ['Input'],
+  },
+  'trycatch.cmltn': {
+    title: 'try / catch',
+    description: 'Handle interpreter runtime errors with try/catch. The native compiler rejects this construct.',
+    tags: ['Errors', 'Interpreter only'],
+  },
+  'json.cmltn': {
+    title: 'JSON',
+    description: 'Parse a document, read fields, and re-encode it using std/json.cmltn and native JSON primitives.',
+    tags: ['Stdlib', 'JSON'],
+  },
+  'platform.cmltn': {
+    title: 'Platform and filesystem',
+    description: 'Detect OS and architecture, read the clock, and round-trip a file using std/platform.cmltn.',
+    tags: ['Stdlib', 'Filesystem'],
+  },
+  'http_client.cmltn': {
+    title: 'HTTP client',
+    description: 'Fetch a URL over plain HTTP/1.1 with std/net.cmltn. HTTPS/TLS is not implemented.',
+    tags: ['Networking', 'Limited'],
+  },
+};
+
+const order = Object.keys(meta);
+
+const examples = order
+  .map((name) => {
+    const path = Object.keys(rawExamples).find((p) => p.endsWith(`/${name}`));
+    if (!path) return null;
+    const source = rawExamples[path];
+    const info = meta[name];
+    const files = [{ path: 'main.cmltn', content: source }];
+    const used = new Set<string>();
+    for (const match of source.matchAll(/\/std\/([A-Za-z0-9_]+\.cmltn)/g)) {
+      used.add(match[1]);
+    }
+    for (const stdName of Array.from(used).sort()) {
+      const content = stdByName.get(stdName);
+      if (content) files.push({ path: `std/${stdName}`, content });
+    }
+    const encoded = encodeProject({ name: info.title, entry: 'main.cmltn', files });
+    return {
+      name,
+      ...info,
+      source,
+      href: `/playground/#p=${encoded}`,
+    };
+  })
+  .filter((e): e is NonNullable<typeof e> => e !== null);
+---
+<LandingLayout
+  title="Examples — Camelthon"
+  description="Runnable Camelthon example programs from the repository, with source and one-click links into the playground."
+  path="/examples/"
+>
+  <section class="ct-section ex-head">
+    <div class="ct-container">
+      <p class="ct-eyebrow">Examples</p>
+      <h1>Real programs from the repository.</h1>
+      <p class="ct-lead">These examples are read directly from <code>examples/</code> at build time. Each playground link bundles the referenced <code>std/</code> modules, so a downloaded project resolves its imports.</p>
+      <p class="ex-note">Run any example locally with <code>cln run examples/&lt;name&gt;.cmltn</code>. The playground can edit and share them, but cannot execute code in this build.</p>
+    </div>
+  </section>
+
+  <section class="ct-section ex-body">
+    <div class="ct-container">
+      <div class="ex-grid">
+        {examples.map((ex) => (
+          <article class="ex-card">
+            <div class="ex-card-head">
+              <div>
+                <h2>{ex.title}</h2>
+                <p class="ex-file">examples/{ex.name}</p>
+              </div>
+              <div class="ex-tags">
+                {ex.tags.map((tag) => <span class="ex-tag">{tag}</span>)}
+              </div>
+            </div>
+            <p class="ex-desc">{ex.description}</p>
+            <div class="ex-code">
+              <Code code={ex.source} lang="python" theme="catppuccin-mocha" />
+            </div>
+            <div class="ex-actions">
+              <a class="pg-btn pg-btn--primary" href={ex.href}>Open in Playground</a>
+              <a class="pg-btn" href="/getting-started/first-program/">Run it locally</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</LandingLayout>
+
+<style>
+  .ex-head { padding-bottom: 1rem; }
+  .ex-head h1 { margin: 0.7rem 0 1rem; font-size: clamp(2rem, 4.5vw, 3rem); max-width: 18ch; }
+  .ex-note { margin: 1rem 0 0; font-size: 0.84rem; color: var(--sl-color-gray-4); }
+  .ex-body { padding-top: 1.5rem; }
+  .ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .ex-card { display: flex; flex-direction: column; border: 1px solid var(--sl-color-hairline-light); border-radius: var(--ct-radius); background: var(--ct-surface-raised, var(--sl-color-bg-nav)); padding: 1.25rem; min-width: 0; }
+  .ex-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .ex-card h2 { margin: 0; font-size: 1.1rem; }
+  .ex-file { margin: 0.25rem 0 0; font-family: var(--sl-font-mono); font-size: 0.72rem; color: var(--sl-color-gray-4); }
+  .ex-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: flex-end; }
+  .ex-tag { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.03em; padding: 0.16rem 0.45rem; border-radius: 999px; color: var(--sl-color-gray-3); background: color-mix(in srgb, var(--sl-color-gray-5) 20%, transparent); border: 1px solid var(--sl-color-hairline-light); white-space: nowrap; }
+  .ex-desc { margin: 0 0 0.85rem; font-size: 0.88rem; color: var(--sl-color-gray-3); }
+  .ex-code { flex: 1; max-height: 21rem; overflow: auto; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.5rem; background: #1e1e2e; margin-bottom: 0.9rem; }
+  .ex-code :global(pre) { margin: 0; padding: 0.85rem 1rem !important; background: transparent !important; font-size: 0.76rem !important; line-height: 1.65 !important; }
+  .ex-code :global(code) { font-family: var(--sl-font-mono); }
+  .ex-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; }
+  @media (max-width: 900px) {
+    .ex-grid { grid-template-columns: 1fr; }
+  }
+</style>

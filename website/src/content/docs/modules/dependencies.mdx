@@ -1,0 +1,58 @@
+---
+title: Dependencies
+description: The package manager workflow and local registry.
+---
+
+Camelthon ships a small package manager exposed through `cln mod`. It resolves
+against a **local registry** at `~/.camelthon/registry/<name>/<version>/`.
+
+## Workflow
+
+```sh
+./cln init              # scaffold .cmlmod, .cmlcfg and hello.cmltn
+./cln mod add math      # declare a dependency
+./cln mod install       # resolve and install into packages/
+./cln mod list          # list installed packages
+./cln mod info math     # show metadata and integrity
+./cln mod update        # re-resolve and reinstall declared versions
+./cln mod remove math   # remove a dependency and its package
+```
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `.cmlmod` | Declared dependencies (manifest) |
+| `.cmlmod.lock` | Resolved versions + SHA-256 integrity hashes |
+| `packages/<name>/` | Installed package sources |
+
+## Resolution
+
+`cln mod install`:
+
+1. reads the manifest,
+2. resolves transitive dependencies from the local registry,
+3. detects conflicting versions and cycles,
+4. computes SHA-256 integrity hashes for installed packages, and
+5. installs each package into `packages/<name>/`.
+
+A package's metadata is read from `mod.cmlcfg` in its registry directory.
+
+:::note
+There is no remote package index yet. Packages must be present in the local
+registry before `cln mod install` can use them. This is a Stage 0 limitation.
+:::
+
+## Declaring usage in code
+
+After installation, declare the dependency in source with `modded`:
+
+```cmltn
+modded ("math"),
+
+main () {
+    !print(add(40, 2)),
+}
+```
+
+See [modded](/modules/modded/) for details.

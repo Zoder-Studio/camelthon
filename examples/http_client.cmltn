@@ -1,0 +1,25 @@
+# Camelthon HTTP client example
+#
+# Fetches a URL over plain HTTP/1.1 using the Camelthon-owned std/net.cmltn API.
+# The URL is read from the CMLTN_URL environment variable, defaulting to a
+# public test endpoint. HTTPS is not supported in this milestone.
+#
+# Run with:  CMLTN_URL=http://127.0.0.1:8080/ cln run examples/http_client.cmltn
+
+uses ("/std/platform.cmltn"),
+uses ("/std/net.cmltn"),
+
+main () {
+    var url = env_get("CMLTN_URL"),
+    if (url == "") {
+        url = "http://example.com/",
+    }
+
+    !print("GET " + url),
+    val resp = http_request("GET", url, [], ""),
+    !print("status: " + resp[0]),
+    !print("--- headers ---"),
+    !print(resp[1]),
+    !print("--- body ---"),
+    !print(resp[2]),
+}

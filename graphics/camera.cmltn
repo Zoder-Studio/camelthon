@@ -1,0 +1,36 @@
+# Camelthon Graphics Camera
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/camera.cmltn"),
+
+camera_perspective (fov, near, far) {
+    return __gfx_camera_perspective(fov, near, far),
+}
+
+camera_orthographic (size, near, far) {
+    return __gfx_camera_orthographic(size, near, far),
+}
+
+camera_set_position (camera, x, y, z) {
+    __gfx_camera_set_position(camera, x, y, z),
+}
+
+camera_set_rotation (camera, x, y, z) {
+    __gfx_camera_set_rotation(camera, x, y, z),
+}
+
+camera_look_at (camera, ex, ey, ez, tx, ty, tz) {
+    __gfx_camera_look_at(camera, ex, ey, ez, tx, ty, tz),
+}
+
+camera_set_fov (camera, fov) {
+    __gfx_camera_set_fov(camera, fov),
+}
+
+camera_set_clip (camera, near, far) {
+    __gfx_camera_set_clip(camera, near, far),
+}
+
+camera_destroy (camera) {
+    __gfx_camera_destroy(camera),
+}

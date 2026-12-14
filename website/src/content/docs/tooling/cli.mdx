@@ -1,0 +1,51 @@
+---
+title: CLI
+description: The complete cln command reference.
+---
+
+The command-line tool is `cln`.
+
+## Commands
+
+```text
+cln run <file.cmltn>            Interpret and execute a program
+cln build <file.cmltn> [out]    Compile to a native executable
+cln compile <file.cmltn> [out]  Alias of build
+cln check <file.cmltn>          Parse and validate without running
+cln fmt <file.cmltn>            Format the file in place
+cln repl                        Start an interactive session
+cln init                        Initialize a project in the current directory
+cln mod <subcommand>            Manage packages (list/add/remove/install/update/info)
+cln config [file]               Show parsed .cmlcfg (or built-in defaults)
+cln version                     Print the version
+cln help                        Show help
+```
+
+## Examples
+
+```sh
+./cln run hello.cmltn
+./cln build hello.cmltn hello
+./cln check hello.cmltn
+./cln fmt hello.cmltn
+./cln version
+```
+
+## mod subcommands
+
+```text
+cln mod list
+cln mod add <name>
+cln mod install
+cln mod update
+cln mod info <name>
+cln mod remove <name>
+```
+
+See [Dependencies](/modules/dependencies/) for the package workflow.
+
+## Exit codes
+
+- `0` on success.
+- Non-zero on errors (parse errors, missing modules, build failures, and so on).
+  Error details are printed to stderr.

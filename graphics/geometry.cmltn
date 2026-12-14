@@ -1,0 +1,64 @@
+# Camelthon Graphics Geometry
+#
+# Helper constructors and mesh property setters.
+# Import with:  uses ("/graphics/geometry.cmltn"),
+
+cube_create (size) {
+    return __gfx_mesh_cube_create(size),
+}
+
+plane_create (size) {
+    return __gfx_mesh_plane_create(size),
+}
+
+sphere_create (radius, segments) {
+    return __gfx_mesh_sphere_create(radius, segments),
+}
+
+mesh_load_obj (path) {
+    return __gfx_mesh_load_obj(path),
+}
+
+mesh_load_gltf (path) {
+    return __gfx_mesh_load_gltf(path),
+}
+
+mesh_set_position (mesh, x, y, z) {
+    __gfx_mesh_set_position(mesh, x, y, z),
+}
+
+mesh_set_rotation (mesh, x, y, z) {
+    __gfx_mesh_set_rotation(mesh, x, y, z),
+}
+
+mesh_set_scale (mesh, x, y, z) {
+    __gfx_mesh_set_scale(mesh, x, y, z),
+}
+
+mesh_set_material (mesh, material) {
+    __gfx_mesh_set_material(mesh, material),
+}
+
+mesh_set_animation (mesh, animation) {
+    __gfx_mesh_set_animation(mesh, animation),
+}
+
+mesh_set_culling (mesh, on) {
+    __gfx_mesh_set_culling(mesh, on),
+}
+
+mesh_set_lighting (mesh, on) {
+    __gfx_mesh_set_lighting(mesh, on),
+}
+
+mesh_destroy (mesh) {
+    __gfx_mesh_destroy(mesh),
+}
+
+mesh_vertex_count (mesh) {
+    return __gfx_mesh_vertex_count(mesh),
+}
+
+mesh_triangle_count (mesh) {
+    return __gfx_mesh_triangle_count(mesh),
+}

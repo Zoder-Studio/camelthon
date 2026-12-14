@@ -1,0 +1,38 @@
+---
+title: Changelog
+description: What exists in the current development version.
+---
+
+import { version } from '../../../data/project';
+
+**Current version: {version}.** This is a development snapshot; there is no
+dated release history yet. The list below describes capabilities present in the
+repository.
+
+## Implemented
+
+- Lexer, parser and AST with strict indentation and comma rules.
+- Tree-walking interpreter (reference implementation).
+- Native code generation for ARM64, with a runtime library.
+- Variables, types, functions and recursion.
+- `if` / `ifelse` / `else`, `while`, `loop`.
+- Lists, string operators, boolean logic, indexing.
+- `try` / `catch` (interpreter only).
+- `uses` project-root imports with quoted paths, wildcards and cycle detection.
+- `modded` package loading.
+- Package manager (`cln mod`): add, install, list, info, remove, update, with
+  lock file and SHA-256 integrity.
+- Configuration parsing (`.cmlcfg`), including a `permissions` section.
+- Formatter (`cln fmt`), REPL.
+- Platform, networking (TCP/DNS/HTTP1.1, no TLS) and JSON modules, shared by the
+  interpreter and native backends.
+- `!command` system commands with permissions and timeouts.
+
+## Not implemented
+
+- Self-hosting.
+- WebAssembly runtime integration.
+- GUI, database, graphics, audio, game and mobile frameworks.
+- Concurrency, FFI, GC/ownership.
+
+See the [Roadmap](/resources/roadmap/) for sequencing.

@@ -1,0 +1,26 @@
+---
+title: FFI
+description: The internal native ABI and the planned user-facing FFI.
+---
+
+**Status: Not available to programs (planned).** There is an internal native
+function ABI used by the standard library, but no general foreign-function
+interface for user code.
+
+## Today
+
+- The interpreter and native runtime have an internal native-function calling
+  convention used by platform, networking and JSON primitives.
+- Those primitives are hidden behind `__`-prefixed names and wrapped by
+  Camelthon modules in `std/`.
+- There is no way for user programs to bind arbitrary C functions.
+
+## Planned
+
+A general FFI requires type layout and C ABI definitions. It is sequenced after
+the type system and CIR work on the roadmap.
+
+:::caution
+Do not expect to call arbitrary C libraries from Camelthon yet. Only the
+documented standard-library APIs are available.
+:::

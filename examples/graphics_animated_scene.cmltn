@@ -1,0 +1,81 @@
+# Example 6: Animated 3D scene
+#
+# Renders a cube with position + rotation animation at a specific frame,
+# outputting to PPM to verify deterministic frame rendering.
+#
+# Run: ./cln run examples/graphics_animated_scene.cmltn
+
+uses ("/graphics/core.cmltn"),
+uses ("/graphics/geometry.cmltn"),
+uses ("/graphics/camera.cmltn"),
+uses ("/graphics/scene.cmltn"),
+uses ("/graphics/renderer.cmltn"),
+uses ("/graphics/image.cmltn"),
+uses ("/graphics/materials.cmltn"),
+uses ("/graphics/lighting.cmltn"),
+uses ("/graphics/animation.cmltn"),
+
+main () {
+    val scene = scene_create(),
+    val camera = camera_perspective(60, 0.1, 100),
+    camera_set_position(camera, 0, 0, 6),
+
+    val cube = cube_create(1.2),
+    val mat = material_create(0.6, 0.3, 0.9, 0.3, 0.8, 0.5, 32.0),
+    mesh_set_material(cube, mat),
+
+    val anim = animation_create(),
+    animation_kf_position(anim, 0, -2, 0, 0),
+    animation_kf_position(anim, 2.5, 2, 0, 0),
+    animation_kf_rotation(anim, 0, 0, 0, 0),
+    animation_kf_rotation(anim, 2.5, 0, 180, 0),
+    animation_kf_scale(anim, 0, 1, 1, 1),
+    animation_kf_scale(anim, 2.5, 1.5, 1.5, 1.5),
+    animation_set_interpolation(anim, 1),
+    mesh_set_animation(cube, anim),
+
+    val light = light_directional(0, -1, -1, 1, 1, 1, 0.8),
+
+    scene_add_mesh(scene, cube),
+    scene_add_camera(scene, camera),
+    scene_add_light(scene, light),
+
+    val dur = animation_duration(anim),
+    !print("duration:"),
+    !print(dur),
+
+    # Render at t=0 (start position)
+    val fb1 = fb_create(320, 240),
+    val r1 = render_at(scene, camera, fb1, 0.0),
+    !print("t0_drawn:"),
+    !print(r1[0]),
+    !print("t0_ppm:"),
+    !print(image_write_ppm(fb1, "gfx_anim_t0.ppm")),
+
+    # Render at t=1.25 (middle)
+    val fb2 = fb_create(320, 240),
+    val r2 = render_at(scene, camera, fb2, 1.25),
+    !print("t125_drawn:"),
+    !print(r2[0]),
+    !print("t125_ppm:"),
+    !print(image_write_ppm(fb2, "gfx_anim_t125.ppm")),
+
+    # Render at t=2.5 (end position)
+    val fb3 = fb_create(320, 240),
+    val r3 = render_at(scene, camera, fb3, 2.5),
+    !print("t25_drawn:"),
+    !print(r3[0]),
+    !print("t25_ppm:"),
+    !print(image_write_ppm(fb3, "gfx_anim_t25.ppm")),
+
+    # Verify frames are different (animation is actually moving)
+    val c1 = fb_checksum(fb1),
+    val c2 = fb_checksum(fb2),
+    val c3 = fb_checksum(fb3),
+    !print("checksum_t0:"),
+    !print(c1),
+    !print("checksum_t125:"),
+    !print(c2),
+    !print("checksum_t25:"),
+    !print(c3),
+}

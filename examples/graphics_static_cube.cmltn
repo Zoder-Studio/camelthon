@@ -1,0 +1,44 @@
+# Example 1: Static 3D cube
+#
+# Renders a single static colored cube to a PPM image.
+#
+# Run: ./cln run examples/graphics_static_cube.cmltn
+
+uses ("/graphics/core.cmltn"),
+uses ("/graphics/geometry.cmltn"),
+uses ("/graphics/camera.cmltn"),
+uses ("/graphics/scene.cmltn"),
+uses ("/graphics/renderer.cmltn"),
+uses ("/graphics/image.cmltn"),
+uses ("/graphics/materials.cmltn"),
+uses ("/graphics/lighting.cmltn"),
+
+main () {
+    val scene = scene_create(),
+    val camera = camera_perspective(60, 0.1, 100),
+    camera_set_position(camera, 0, 0, 5),
+
+    val cube = cube_create(2.0),
+    val mat = material_create(0.2, 0.6, 1.0, 0.3, 0.8, 0.5, 32.0),
+    mesh_set_material(cube, mat),
+    mesh_set_position(cube, 0, 0, 0),
+
+    val light = light_directional(0, -1, -1, 1, 1, 1, 0.8),
+
+    scene_add_mesh(scene, cube),
+    scene_add_camera(scene, camera),
+    scene_add_light(scene, light),
+
+    val fb = fb_create(320, 240),
+    val result = render(scene, camera, fb),
+    !print("triangles_drawn:"),
+    !print(result[0]),
+
+    val ok = image_write_ppm(fb, "gfx_static_cube.ppm"),
+    !print("ppm_written:"),
+    !print(ok),
+
+    val nb = fb_non_background(fb, 16, 20, 24),
+    !print("non_background_pixels:"),
+    !print(nb),
+}

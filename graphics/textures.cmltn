@@ -1,0 +1,41 @@
+# Camelthon Graphics Textures
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/textures.cmltn"),
+
+texture_solid (r, g, b) {
+    return __gfx_texture_solid(r, g, b),
+}
+
+texture_checker (r1, g1, b1, r2, g2, b2, scale) {
+    return __gfx_texture_checker(r1, g1, b1, r2, g2, b2, scale),
+}
+
+texture_load_png (path) {
+    return __gfx_texture_load_png(path),
+}
+
+texture_load_jpeg (path) {
+    return __gfx_texture_load_jpeg(path),
+}
+
+texture_set_filter (texture, filter) {
+    __gfx_texture_set_filter(texture, filter),
+}
+
+texture_set_wrap (texture, wrap_s, wrap_t) {
+    __gfx_texture_set_wrap(texture, wrap_s, wrap_t),
+}
+
+texture_destroy (texture) {
+    __gfx_texture_destroy(texture),
+}
+
+# Filter constants
+val TEX_FILTER_NEAREST = 0,
+val TEX_FILTER_BILINEAR = 1,
+
+# Wrap constants
+val TEX_WRAP_REPEAT = 0,
+val TEX_WRAP_CLAMP = 1,
+val TEX_WRAP_MIRROR = 2,

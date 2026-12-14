@@ -1,0 +1,228 @@
+---
+title: Graphics
+description: Camelthon software 3D renderer and animation framework.
+---
+
+# Graphics Framework
+
+**Status: Implemented.** The Camelthon Graphics Framework is a CPU-based
+software 3D renderer with animation, image output (PPM/PNG), file-based texture
+loading (PNG/JPEG), OBJ/glTF model loading, and FFmpeg-based MP4 video export.
+It is written in C with Camelthon source wrappers, and uses Camelthon as the
+application language.
+
+## Architecture
+
+The framework follows the existing Camelthon module system:
+
+- `graphics/core.cmltn` — core primitives (version, ffmpeg availability)
+- `graphics/geometry.cmltn` — mesh constructors, property setters, OBJ/glTF loading
+- `graphics/camera.cmltn` — camera creation and controls
+- `graphics/scene.cmltn` — scene composition
+- `graphics/materials.cmltn` — materials (base color, ambient, diffuse, specular, shininess)
+- `graphics/textures.cmltn` — textures (solid, checker, PNG, JPEG; nearest/bilinear filtering; wrap modes)
+- `graphics/lighting.cmltn` — ambient, directional, point, and spot lights
+- `graphics/renderer.cmltn` — software rendering and image output
+- `graphics/animation.cmltn` — keyframe animation
+- `graphics/image.cmltn` — framebuffer and image output
+- `graphics/video.cmltn` — FFmpeg MP4 export
+
+All modules are imported with `uses ("/graphics/*.cmltn"),` from the project
+root. Implementation lives in `bootstrap/runtime/graphics_core.c` (shared C
+core) and `bootstrap/src/graphics.c` (interpreter builtins), mirrored in the
+native runtime (`cmltn_runtime.c`) and code generator.
+
+## Renderer backend abstraction
+
+The renderer uses a backend abstraction:
+
+- **CPU software renderer** — always available, used by default.
+- **Vulkan GPU renderer** — available when Vulkan headers are installed at
+  build time (`GFX_HAVE_VULKAN`); currently reports available but does not yet
+  perform rendering (skeleton for future implementation).
+
+`gfx_renderer_backend_available(type)` reports whether a backend is usable.
+`gfx_renderer_backend_name(type)` returns a human-readable name.
+
+## Renderer pipeline
+
+1. Scene graph: meshes, cameras, lights, ambient color.
+2. Per mesh: model transform (position, rotation, scale), material, optional
+   animation.
+3. Camera: view + projection matrix (perspective or orthographic).
+4. Rasterizer: vertex transform, triangle rasterization with barycentric
+   interpolation, Z-buffer depth test, backface culling, per-pixel lighting
+   (ambient + directional + point + spot + specular), optional texture sampling
+   with nearest/bilinear filtering and repeat/clamp/mirror wrapping.
+5. Output: framebuffer → PPM or PNG file.
+
+## Coordinate system
+
+Right-handed, Y-up, Z-negative-forward (OpenGL-style). Camera looks down
+negative Z by default.
+
+## Image output
+
+- `image_write_ppm` / `image_write_png` write the framebuffer to disk.
+- `fb_non_background` counts rendered (non-background) pixels — useful for
+  verifying that a scene actually produced visible output.
+- Invalid paths and write failures return an error code rather than silently
+  succeeding.
+
+## Texture loading
+
+- `texture_load_png(path)` — load a PNG file as an image texture.
+- `texture_load_jpeg(path)` — load a JPEG file as an image texture.
+- `texture_set_filter(texture, filter)` — nearest (0) or bilinear (1).
+- `texture_set_wrap(texture, wrap_s, wrap_t)` — repeat (0), clamp (1), mirror (2).
+- Invalid paths, corrupted files, and format mismatches return -1.
+
+## Animation system
+
+- Keyframe timeline with position, rotation, and scale tracks.
+- Linear and smoothstep interpolation.
+- Duration computed from the last keyframe time.
+- Deterministic: the same scene and frame number always produce the same
+  rendered frame.
+
+## Lighting
+
+- **Ambient light** — global scene illumination.
+- **Directional light** — light from a direction (sunlight model).
+- **Point light** — light from a position with distance attenuation.
+- **Spot light** — light from a position in a cone direction with cutoff angles.
+- Materials support specular (Phong) reflection with shininess exponent.
+
+## Model loading
+
+- `mesh_load_obj(path)` — load an OBJ file (positions, normals, UVs, faces,
+  triangulated automatically).
+- `mesh_load_gltf(path)` — load a glTF 2.0 file (`.gltf` with external `.bin`
+  buffers; meshes, positions, normals, UVs, indices).
+- Invalid or unsupported files return -1.
+
+## Video export (MP4)
+
+The export pipeline is:
+
+```
+Camelthon Source -> Scene -> Animation Evaluation -> Software Renderer
+-> Framebuffer -> Image Frames (PPM) -> FFmpeg Encoder -> MP4
+```
+
+FFmpeg is invoked as an external process (`mpeg4` codec). The integration:
+- Generates sequential numbered frames.
+- Preserves frame order.
+- Configurable resolution, FPS, and duration.
+- Captures FFmpeg stderr.
+- Checks the encoder exit code and verifies the output file exists and is
+  non-empty.
+- Cleans up temporary frame files.
+- Reports a clear error if FFmpeg is missing or encoding fails.
+
+FFmpeg is **not** a native Camelthon MP4 encoder; it is an external dependency
+kept behind a modular interface so a future native encoder can replace it.
+
+## Example: rotating cube exported to MP4
+
+```cmltn
+uses ("/graphics/core.cmltn"),
+uses ("/graphics/geometry.cmltn"),
+uses ("/graphics/camera.cmltn"),
+uses ("/graphics/scene.cmltn"),
+uses ("/graphics/renderer.cmltn"),
+uses ("/graphics/image.cmltn"),
+uses ("/graphics/materials.cmltn"),
+uses ("/graphics/lighting.cmltn"),
+uses ("/graphics/animation.cmltn"),
+uses ("/graphics/video.cmltn"),
+
+main () {
+    val scene = scene_create(),
+    val camera = camera_perspective(60, 0.1, 100),
+    camera_set_position(camera, 0, 0, 6),
+
+    val cube = cube_create(1.5),
+    val mat = material_create(0.2, 0.6, 1.0, 0.3, 0.8, 0.5, 32.0),
+    mesh_set_material(cube, mat),
+    mesh_set_position(cube, 0, 0, 0),
+
+    val anim = animation_create(),
+    animation_kf_rotation(anim, 0, 0, 0, 0),
+    animation_kf_rotation(anim, 5, 0, 360, 0),
+    animation_set_interpolation(anim, 0),
+    mesh_set_animation(cube, anim),
+
+    val light = light_directional(0, -1, -1, 1, 1, 1, 0.8),
+
+    scene_add_mesh(scene, cube),
+    scene_add_camera(scene, camera),
+    scene_add_light(scene, light),
+
+    val dur = animation_duration(anim),
+    val result = video_export(scene, camera, "rotating_cube.mp4", 320, 240, 30, dur),
+
+    !print("export_ok:"),
+    !print(result[0]),
+    !print("frames:"),
+    !print(result[1]),
+}
+```
+
+Run with:
+
+```sh
+./cln run examples/graphics_rotating_cube.cmltn
+```
+
+This produces `gfx_rotating_cube.mp4` (MPEG-4, 320×240, 30 FPS, 5 seconds).
+
+## Examples
+
+| Example | File | Description |
+| --- | --- | --- |
+| Static cube | `examples/graphics_static_cube.cmltn` | Single colored cube → PPM |
+| Rotating cube | `examples/graphics_rotating_cube.cmltn` | Rotating cube → MP4 |
+| Multiple cubes | `examples/graphics_multiple_cubes.cmltn` | Two rotating cubes → MP4 |
+| Lit sphere | `examples/graphics_lit_sphere.cmltn` | Shaded sphere → PPM |
+| Camera movement | `examples/graphics_camera_move.cmltn` | Two camera positions → PPM |
+| Animated scene | `examples/graphics_animated_scene.cmltn` | Position/rotation/scale animation → PPM |
+| Video export | `examples/graphics_video_export.cmltn` | Full MP4 export pipeline |
+
+## Testing
+
+The graphics framework is covered by the test suite (`tests/run_tests.sh`,
+"Graphics framework" section):
+
+- Core module loads and reports version/FFmpeg availability.
+- Renderer writes a PPM with visible (non-background) pixels.
+- Animation produces different frames at different times.
+- Render output is deterministic (same scene+frame → same checksum).
+- MP4 video export creates a non-empty output file (when FFmpeg is present).
+- OBJ model loads and renders with visible pixels.
+- OBJ invalid file returns -1.
+- Texture missing file returns -1.
+- Texture format validation rejects mismatched files.
+- glTF model loads and renders with visible pixels.
+- glTF invalid file returns -1.
+
+## Current limitations
+
+- **Vulkan renderer** — backend structure exists but rendering is not yet
+  implemented; CPU software renderer is the only functional backend.
+- **CPU performance.** The rasterizer is a simple per-pixel loop; intended for
+  correctness first, optimization later.
+- **FFmpeg required for MP4.** Without FFmpeg, `video_export` reports an
+  error and image output (PPM/PNG) still works.
+- **glTF limitations** — supports `.gltf` with external `.bin` buffers only;
+  embedded buffers, `.glb`, animations, skins, and PBR materials are not yet
+  supported.
+- **No GPU backend.** No OpenGL/Direct3D/Metal backend yet.
+
+## Future work
+
+- Vulkan GPU rendering (rendering implementation).
+- OpenGL/Direct3D/Metal backends.
+- glTF embedded buffers, `.glb`, animations, skins, PBR materials.
+- Shadow mapping, normal mapping, environment maps.
+- Native MP4 encoder to remove the FFmpeg dependency.

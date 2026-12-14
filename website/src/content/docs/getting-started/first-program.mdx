@@ -1,0 +1,55 @@
+---
+title: First program
+description: Write, run and build a minimal Camelthon program.
+---
+
+Every executable Camelthon program defines a `main` function. Save the following
+as `hello.cmltn`:
+
+```cmltn
+main () {
+    val message = "Hello, Camelthon!",
+    !print(message),
+}
+```
+
+## Run it with the interpreter
+
+```sh
+./cln run hello.cmltn
+```
+
+Output:
+
+```text
+Hello, Camelthon!
+```
+
+## Build a native executable
+
+```sh
+./cln build hello.cmltn hello
+./hello
+```
+
+On an ARM64 host this compiles to a native binary and prints the same output.
+
+## Check without running
+
+```sh
+./cln check hello.cmltn
+```
+
+This parses and validates the program (including `uses`/`modded` resolution)
+without executing it.
+
+## Things to notice
+
+- The file uses **4-space indentation**; tabs are rejected.
+- `val message = ...` ends with a **comma**.
+- `!print(...)` is a built-in output statement and also ends with a comma.
+- The `main () { ... }` function declaration does **not** take a trailing comma
+  after its closing brace.
+
+Next: [Project structure](/getting-started/project-structure/) or the
+[language syntax](/language/syntax/) reference.

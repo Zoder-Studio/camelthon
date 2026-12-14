@@ -1,0 +1,60 @@
+# Example 5: Camera movement
+#
+# Renders a cube with the camera moved to different positions,
+# outputting two PPM images to show camera effect.
+#
+# Run: ./cln run examples/graphics_camera_move.cmltn
+
+uses ("/graphics/core.cmltn"),
+uses ("/graphics/geometry.cmltn"),
+uses ("/graphics/camera.cmltn"),
+uses ("/graphics/scene.cmltn"),
+uses ("/graphics/renderer.cmltn"),
+uses ("/graphics/image.cmltn"),
+uses ("/graphics/materials.cmltn"),
+uses ("/graphics/lighting.cmltn"),
+
+main () {
+    val scene = scene_create(),
+    val cube = cube_create(1.5),
+    val mat = material_create(0.2, 0.6, 1.0, 0.3, 0.8, 0.5, 32.0),
+    mesh_set_material(cube, mat),
+    mesh_set_position(cube, 0, 0, 0),
+
+    val light = light_directional(0, -1, -1, 1, 1, 1, 0.8),
+
+    scene_add_mesh(scene, cube),
+    scene_add_light(scene, light),
+
+    # Camera position 1: front
+    val cam1 = camera_perspective(60, 0.1, 100),
+    camera_set_position(cam1, 0, 0, 5),
+    scene_add_camera(scene, cam1),
+
+    val fb1 = fb_create(320, 240),
+    val r1 = render(scene, cam1, fb1),
+    !print("cam1_drawn:"),
+    !print(r1[0]),
+    !print("cam1_ppm:"),
+    !print(image_write_ppm(fb1, "gfx_cam_front.ppm")),
+
+    # Camera position 2: side
+    val cam2 = camera_perspective(60, 0.1, 100),
+    camera_set_position(cam2, 5, 0, 2),
+    camera_look_at(cam2, 5, 0, 2, 0, 0, 0),
+    scene_add_camera(scene, cam2),
+
+    val fb2 = fb_create(320, 240),
+    val r2 = render(scene, cam2, fb2),
+    !print("cam2_drawn:"),
+    !print(r2[0]),
+    !print("cam2_ppm:"),
+    !print(image_write_ppm(fb2, "gfx_cam_side.ppm")),
+
+    val nb1 = fb_non_background(fb1, 16, 20, 24),
+    val nb2 = fb_non_background(fb2, 16, 20, 24),
+    !print("cam1_pixels:"),
+    !print(nb1),
+    !print("cam2_pixels:"),
+    !print(nb2),
+}

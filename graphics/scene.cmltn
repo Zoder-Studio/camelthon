@@ -1,0 +1,28 @@
+# Camelthon Graphics Scene
+#
+# Public API over the __gfx_* primitives.
+# Import with:  uses ("/graphics/scene.cmltn"),
+
+scene_create () {
+    return __gfx_scene_create(),
+}
+
+scene_add_mesh (scene, mesh) {
+    __gfx_scene_add_mesh(scene, mesh),
+}
+
+scene_add_camera (scene, camera) {
+    __gfx_scene_add_camera(scene, camera),
+}
+
+scene_add_light (scene, light) {
+    __gfx_scene_add_light(scene, light),
+}
+
+scene_destroy (scene) {
+    __gfx_scene_destroy(scene),
+}
+
+scene_set_ambient (scene, r, g, b, intensity) {
+    __gfx_scene_set_ambient(scene, r, g, b, intensity),
+}

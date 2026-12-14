@@ -1,0 +1,100 @@
+---
+title: Syntax reference
+description: A compact summary of Camelthon syntax.
+---
+
+## Program
+
+```cmltn
+# comment
+
+function_name (param1, param2) {
+    return param1 + param2,
+}
+
+main () {
+    !print(function_name(1, 2)),
+}
+```
+
+## Declarations
+
+```cmltn
+val name = "text",          # immutable
+var count = 0,              # mutable
+val typed: int = 5,         # optional annotation
+```
+
+## Statements (end with a comma)
+
+```cmltn
+val x = 1,
+var y = 2,
+y = 3,
+!print(x + y),
+return x,
+val line = !input("? "),
+```
+
+Block statements take **no** trailing comma after their closing brace.
+
+## Control flow
+
+```cmltn
+if (cond) { ... }
+ifelse (cond) { ... }
+else { ... }
+
+while (cond) { ... }
+loop (N) { ... }
+
+try { ... }
+catch (err) { ... }
+```
+
+## Expressions
+
+```cmltn
+1 + 2 * 3
+7 / 2                 # integer division -> 3
+7.0 / 2.0             # -> 3.5
+10 % 3                # -> 1
+"a" + "b"             # string concat
+x == y
+x != y                # or  x «» y
+x <= y                # or  x «=» y
+a and b
+a or not b
+[1, 2, 3]
+xs[0]
+```
+
+## Built-in directives
+
+```cmltn
+!print(expr),
+!printml(text),
+val input = !input("prompt: "),
+val r = !command(uses: "echo hi", timeout_ms: 5000),
+```
+
+## Modules
+
+```cmltn
+modded ("math"),
+
+uses (
+    "/lib/math.cmltn",
+    "/lib/text",
+),
+```
+
+## Types
+
+`string`, `int`, `float`, `bool`, `list`, `null`.
+
+## Reserved behavior
+
+- Indentation must be a multiple of 4 spaces; tabs are rejected.
+- One `main` entry point per executable program.
+- `val` reassignment is an error.

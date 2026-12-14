@@ -1,0 +1,79 @@
+---
+title: uses
+description: Project-root source imports with quoted paths.
+---
+
+`uses` merges another Camelthon source file into the current program. It takes a
+parenthesized, comma-separated list of **quoted** paths.
+
+## Syntax
+
+```cmltn
+uses (
+    "/lib/math.cmltn",
+    "/helpers/strings.cmltn"
+),
+
+main () {
+    !print(add(2, 3)),
+}
+```
+
+- A trailing comma inside the parentheses is **optional**.
+- The closing `)` **must** be followed by a comma.
+- Empty declarations are rejected.
+
+## Project-root paths
+
+Paths are **project-root absolute**. A leading `/` means the project root —
+the nearest directory containing `.cmlcfg` or `.cmlroot` — never the OS root.
+
+```text
+my-project/
+├── .cmlroot
+├── main.cmltn
+└── lib/math.cmltn
+```
+
+From `main.cmltn`, `uses ("/lib/math.cmltn"),` resolves to
+`my-project/lib/math.cmltn` no matter where `cln` is invoked from.
+
+## Rules and errors
+
+| Situation | Result |
+| --- | --- |
+| Relative path, e.g. `"lib.cmltn"` | Rejected |
+| Path traversal, e.g. `"/../x.cmltn"` | Rejected |
+| Path without an extension | `.cmltn` is appended |
+| Non-`.cmltn` extension | Rejected |
+| Same file imported twice | Idempotent (cached) |
+| Duplicate entry in one declaration | Rejected |
+| Circular imports | Error |
+
+## Wildcards
+
+A directory entry ending in `/*` imports every direct `*.cmltn` file in that
+directory (non-recursive, sorted):
+
+```cmltn
+uses ("/lib/*"),
+```
+
+## Naming
+
+Imported functions are available by their plain name, and additionally under
+`<module.path>.<name>` and `<basename>.<name>`:
+
+```cmltn
+# /lib/calculator.cmltn defines add(a, b)
+uses ("/lib/calculator.cmltn"),
+
+main () {
+    !print(add(2, 3)),                # plain name
+    !print(lib.calculator.add(2, 3)), # module path
+    !print(calculator.add(2, 3)),     # basename
+}
+```
+
+Plain names must be unique across the merged program; a collision is reported as
+a duplicate declaration.

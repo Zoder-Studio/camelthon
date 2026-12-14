@@ -1,0 +1,14 @@
+# Camelthon JSON example
+#
+# Parses a small JSON document, reads fields, and re-encodes it.
+# Run with:  cln run examples/json.cmltn
+
+uses ("/std/json.cmltn"),
+
+main () {
+    val doc = json_parse("{\"name\":\"camelthon\",\"ok\":true,\"items\":[1,2,3]}"),
+    !print("name: " + json_get(doc, "name")),
+    !print("ok: " + json_get(doc, "ok")),
+    !print("second item: " + json_get(doc, "items")[1]),
+    !print("encoded: " + json_encode(doc)),
+}

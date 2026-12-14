@@ -1,0 +1,56 @@
+---
+title: Functions
+description: Define reusable logic with parameters, returns and recursion.
+---
+
+## A simple function
+
+```cmltn
+add (a, b) {
+    return a + b,
+}
+
+main () {
+    !print(add(2, 3)),   # 5
+}
+```
+
+## Returning values
+
+```cmltn
+square (x) {
+    return x * x,
+}
+
+main () {
+    !print(square(7)),   # 49
+}
+```
+
+## Recursion
+
+```cmltn
+fact (n) {
+    if (n <= 1) {
+        return 1,
+    }
+    return n * fact(n - 1),
+}
+
+main () {
+    !print(fact(5)),   # 120
+}
+```
+
+## Using the standard library
+
+```cmltn
+uses ("/std/math.cmltn"),
+
+main () {
+    !print(gcd(48, 36)),   # 12
+    !print(is_prime(97)),  # true
+}
+```
+
+Next: [Multiple files](/tutorials/multiple-files/).

@@ -1,0 +1,46 @@
+---
+title: Development
+description: Working on the Camelthon toolchain.
+---
+
+## Layout
+
+```text
+bootstrap/
+  include/   Public headers
+  src/       C11 implementation (lexer, parser, interpreter, codegen, ...)
+  runtime/   Native runtime and shared C cores
+std/         Standard library modules written in Camelthon
+examples/    Example programs
+tests/       Bash end-to-end suite
+specifications/ Formal language and config specs
+```
+
+## Build and test
+
+```sh
+make            # build ./cln and runtime object
+make test       # run the suite
+make clean
+```
+
+## Adding a language feature
+
+1. Add tokens (if needed) in `lexer.c`.
+2. Add AST nodes in `ast.h`/`ast.c`.
+3. Parse it in `parser.c`.
+4. Implement semantics in `interpreter.c`.
+5. Mirror behavior in `codegen.c` and the runtime (or reject it explicitly).
+6. Add tests to `tests/run_tests.sh`.
+7. Update the specifications and docs.
+
+## Backend parity
+
+The interpreter is the reference. Native behavior must either match it or fail
+with a clear, explicit error (as with `try`/`catch`). Shared logic belongs in the
+pure C cores (`net_core.c`, `json_core.c`) rather than being duplicated.
+
+## Version
+
+The version is read from the repository-root `VERSION` file and passed to the
+compiler as `CMLTN_VERSION`, so `cln version` and the website stay consistent.

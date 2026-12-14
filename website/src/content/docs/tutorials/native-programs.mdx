@@ -1,0 +1,57 @@
+---
+title: Native programs
+description: Compile and run a native executable, and know its limits.
+---
+
+## Build
+
+```sh
+./cln build hello.cmltn hello
+./hello
+```
+
+`cln build` prints a progress line and the output path.
+
+## What to expect
+
+- The native backend targets **ARM64 (`aarch64`)** only.
+- The runtime object `bootstrap/runtime/cmltn_runtime.o` must be available; `cln`
+  finds it relative to itself, or you can set `CMLTN_RUNTIME_OBJ`.
+- `try`/`catch` is not supported in native builds.
+
+## If you need exceptions
+
+Use the interpreter:
+
+```sh
+./cln run program-with-try-catch.cmltn
+```
+
+## A complete example
+
+`main.cmltn`:
+
+```cmltn
+add (a, b) {
+    return a + b,
+}
+
+main () {
+    !print(add(40, 2)),   # 42
+}
+```
+
+```sh
+./cln build main.cmltn app
+./app
+```
+
+```text
+42
+```
+
+## Where to go next
+
+- [Modules](/modules/uses/) — imports in depth.
+- [Runtime: Compiler](/runtime/compiler/) — backend details and limits.
+- [Standard library](/runtime/standard-library/) — available APIs.

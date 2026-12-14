@@ -1,0 +1,45 @@
+---
+title: Debugging
+description: Diagnostics, checking programs, and the REPL.
+---
+
+Camelthon does not yet ship a source-level debugger or profiler. The available
+debugging tools are:
+
+## Validate without executing
+
+```sh
+./cln check hello.cmltn
+```
+
+`check` parses the program and resolves `uses`/`modded` imports. It prints
+`OK: <file> is valid Camelthon` on success.
+
+## Source-located diagnostics
+
+Parser and runtime errors include line and column information. For example:
+
+```text
+hello.cmltn:3:5: error: ...
+```
+
+See [Diagnostics](/reference/diagnostics/) for common messages.
+
+## REPL
+
+```sh
+./cln repl
+```
+
+The REPL evaluates statements interactively and is useful for experimenting with
+expressions.
+
+## Inspecting programs
+
+Use `!print` to trace values. For native behavior differences, prefer `cln run`
+while debugging, then `cln build` once the program is stable.
+
+:::note
+A debugger, profiler, test framework and LSP are **planned**, not implemented.
+See the [Roadmap](/resources/roadmap/).
+:::

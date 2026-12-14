@@ -1,0 +1,57 @@
+---
+title: Installation
+description: Build the cln toolchain from source.
+---
+
+Camelthon is currently distributed as source. There are no official prebuilt
+binaries; the [Downloads](/resources/downloads/) page explains how to build from
+the repository.
+
+## Requirements
+
+- A C11 compiler (for example `clang` or `gcc`)
+- `make`
+- For native output: `clang` (or `aarch64-linux-gnu-gcc`) and a linker
+
+The bootstrap is plain C11. It has been verified on **Termux on Android
+(aarch64, clang)**; other hosted platforms with a C11 toolchain are expected to
+build but are not officially verified.
+
+## Build
+
+From the repository root:
+
+```sh
+make
+```
+
+This produces:
+
+- `./cln` — the command-line tool
+- `bootstrap/runtime/cmltn_runtime.o` — the native runtime object
+
+Run the test suite:
+
+```sh
+make test
+```
+
+Clean the build:
+
+```sh
+make clean
+```
+
+## Verify the installation
+
+```sh
+./cln version
+./cln run examples/hello.cmltn
+```
+
+You should see the version string and `Hello World`.
+
+:::note
+The native compiler emits ARM64 assembly. On non-ARM64 hosts you can still use
+`cln run` (the portable interpreter), but `cln build` is not supported.
+:::

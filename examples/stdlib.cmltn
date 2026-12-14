@@ -1,0 +1,16 @@
+uses ("/std/math.cmltn"),
+uses ("/std/strings.cmltn"),
+
+main () {
+    !print(abs(-7)),
+    !print(min(3, 9)),
+    !print(max(3, 9)),
+    !print(clamp(15, 0, 10)),
+    !print(pow(2, 10)),
+    !print(gcd(48, 36)),
+    !print(factorial(6)),
+    !print(is_prime(97)),
+    !print(is_prime(100)),
+    !print(fib(10)),
+    !print(repeat("ab", 3)),
+}

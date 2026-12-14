@@ -1,0 +1,4 @@
+main () {
+    val name = !input("Masukkan nama: "),
+    !print("Halo " + name),
+}

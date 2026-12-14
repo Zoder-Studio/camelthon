@@ -1,0 +1,180 @@
+---
+import { version } from '../data/project';
+const links = [
+  { href: '/introduction/', label: 'Docs' },
+  { href: '/playground/', label: 'Playground' },
+  { href: '/examples/', label: 'Examples' },
+  { href: '/tutorials/', label: 'Tutorials' },
+  { href: '/resources/roadmap/', label: 'Roadmap' },
+];
+---
+<header class="ct-header">
+  <div class="ct-header-inner">
+    <a class="ct-brand" href="/" aria-label="Camelthon home">
+      <img src="/favicon.svg" width="30" height="30" alt="" />
+      <span class="ct-brand-name">Camelthon</span>
+      <span class="ct-brand-ver">v{version}</span>
+    </a>
+
+    <button class="ct-menu-btn" type="button" data-menu aria-expanded="false" aria-controls="ct-nav">
+      <span class="ct-sr-only">Toggle navigation</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <nav class="ct-nav" id="ct-nav" aria-label="Primary">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+
+    <div class="ct-header-actions">
+      <button class="ct-theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+        <svg class="ct-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+        <svg class="ct-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+      <a class="ct-btn ct-btn--sm" href="/playground/">Open Playground</a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const btn = document.querySelector('[data-theme-toggle]');
+    const apply = () => {
+      const stored = localStorage.getItem('starlight-theme');
+      const theme = stored || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+    };
+    apply();
+    btn?.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('starlight-theme', next);
+      root.dataset.theme = next;
+    });
+    const menu = document.querySelector('[data-menu]');
+    const nav = document.getElementById('ct-nav');
+    menu?.addEventListener('click', () => {
+      const open = nav?.classList.toggle('is-open');
+      menu.setAttribute('aria-expanded', String(!!open));
+    });
+  })();
+</script>
+
+<style>
+  .ct-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--sl-color-bg) 88%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+  }
+  .ct-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 0.6rem 1.25rem;
+  }
+  .ct-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--sl-color-white);
+    font-weight: 700;
+  }
+  .ct-brand-ver {
+    font-family: var(--sl-font-mono);
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-3);
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 999px;
+    padding: 0.05rem 0.4rem;
+  }
+  .ct-nav {
+    display: flex;
+    gap: 0.25rem;
+    margin-left: 0.5rem;
+    flex: 1;
+  }
+  .ct-nav a {
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.4rem;
+  }
+  .ct-nav a:hover {
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg-inline-code);
+  }
+  .ct-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ct-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+  :global([data-theme='dark']) .ct-icon-moon,
+  :global([data-theme='light']) .ct-icon-sun {
+    display: none;
+  }
+  .ct-menu-btn {
+    display: none;
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.4rem;
+    color: var(--sl-color-gray-2);
+    padding: 0.35rem;
+    cursor: pointer;
+  }
+  .ct-btn--sm {
+    padding: 0.42rem 0.8rem;
+    font-size: 0.85rem;
+  }
+  .ct-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media (max-width: 60rem) {
+    .ct-menu-btn {
+      display: inline-flex;
+    }
+    .ct-nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      background: var(--sl-color-bg-nav);
+      border-bottom: 1px solid var(--sl-color-hairline-light);
+      padding: 0.5rem 1rem 1rem;
+    }
+    .ct-nav.is-open {
+      display: flex;
+    }
+    .ct-header-actions .ct-btn {
+      display: none;
+    }
+  }
+</style>

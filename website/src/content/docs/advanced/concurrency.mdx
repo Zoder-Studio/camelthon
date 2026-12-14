@@ -1,0 +1,27 @@
+---
+title: Concurrency
+description: Planned async, tasks and channels.
+---
+
+**Status: Planned.** Camelthon has no concurrency or async runtime today.
+
+## Today
+
+- No `async`/`await`.
+- No tasks, futures, channels or synchronization primitives.
+- No threads are exposed to language programs.
+
+## Planned
+
+The roadmap places concurrency **after** the memory model, because safe
+concurrency depends on a defined memory/ownership model:
+
+- `async` functions and `await`,
+- tasks and channels,
+- cancellation and error propagation,
+- synchronization primitives.
+
+:::caution
+Nothing on this page is implemented. The current language is single-threaded and
+synchronous. See the [Roadmap](/resources/roadmap/).
+:::

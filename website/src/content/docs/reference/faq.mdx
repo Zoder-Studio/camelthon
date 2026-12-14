@@ -1,0 +1,54 @@
+---
+title: FAQ
+description: Common questions about Camelthon's current capabilities.
+---
+
+### Does the Playground execute Camelthon?
+
+Not yet. The Playground includes a real editor, multiple files, examples,
+download and share, but the browser runtime is not integrated. See
+[WebAssembly](/advanced/webassembly/) for the exact requirements and status.
+
+### Is there a native compiler?
+
+Yes. `cln build` compiles to a native executable, but only for **ARM64
+(`aarch64`)** today.
+
+### Can I use exceptions?
+
+`try`/`catch` works in the interpreter (`cln run`). The native backend rejects it
+with a clear error.
+
+### Is HTTPS supported?
+
+No. The networking library supports plain TCP and HTTP/1.1. `https://` returns a
+clear error. See [Networking](/frameworks/networking/).
+
+### Is there a GUI / database / game framework?
+
+No. Those are **planned**; see the framework pages and the
+[Roadmap](/resources/roadmap/).
+
+### How do I import another file?
+
+Use `uses` with a quoted project-root path, for example
+`uses ("/lib/math.cmltn"),`. See [uses](/modules/uses/).
+
+### How do I install a dependency?
+
+```sh
+./cln mod add math
+./cln mod install
+```
+
+Then declare it with `modded ("math"),`. See
+[Dependencies](/modules/dependencies/).
+
+### Is Camelthon self-hosted?
+
+Not yet. The current compiler is the C bootstrap. Self-hosting is a roadmap goal.
+
+### Where are releases/downloads?
+
+There are no prebuilt binaries; build from source. See
+[Downloads](/resources/downloads/).

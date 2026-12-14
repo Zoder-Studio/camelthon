@@ -1,0 +1,60 @@
+---
+title: Architecture
+description: How the Camelthon toolchain is structured, from source text to native executable.
+---
+
+This page describes the actual Stage 0 architecture implemented in the
+`bootstrap/` directory.
+
+## Pipeline
+
+```text
+source (.cmltn)
+   │  lexer        -> tokens (validates indentation, commas)
+   ▼
+parser            -> AST
+   │
+   ├── interpreter (tree-walking, reference implementation)
+   │
+   └── code generator -> GNU ARM64 assembly
+                          │  clang / aarch64-gcc (assembler + linker)
+                          ▼
+                        native executable
+                          + bootstrap/runtime/cmltn_runtime.o
+```
+
+## Components
+
+| Component | Location | Role |
+| --- | --- | --- |
+| Lexer | `bootstrap/src/lexer.c` | Tokens, indentation validation, comma handling |
+| Parser | `bootstrap/src/parser.c` | Builds the AST |
+| AST | `bootstrap/src/ast.c` | Node definitions and lifecycle |
+| Interpreter | `bootstrap/src/interpreter.c` | Reference execution engine |
+| Code generator | `bootstrap/src/codegen.c` | ARM64 assembly emission |
+| Native runtime | `bootstrap/runtime/cmltn_runtime.c` | `rt_*` value primitives |
+| Module system | `bootstrap/src/modules.c` | `modded`, manifests, package install |
+| Source imports | `bootstrap/src/main.c` | `uses` loading and merging |
+| Shared cores | `bootstrap/runtime/net_core.c`, `json_core.c` | Pure C used by both backends |
+
+## Two value representations
+
+The interpreter uses a `Value` type, while native code uses `RtValue`. Rather
+than duplicate logic, networking and JSON are implemented once in pure C cores
+(`net_core.c`, `json_core.c`) and wrapped on both sides. This keeps interpreter
+and native behavior consistent.
+
+## Native builds
+
+The native backend emits GNU ARM64 assembly and invokes the system assembler and
+linker (typically `clang`) against the prebuilt `cmltn_runtime.o`. It currently
+targets **`aarch64` only**; other architectures are not yet supported.
+
+## What is not part of the architecture yet
+
+- No self-hosted compiler (the C bootstrap is the compiler today).
+- No WebAssembly backend.
+- No general FFI, GC, threads or async runtime.
+- No CIR or optimization pipeline.
+
+See [Roadmap](/resources/roadmap/) for the planned sequence.

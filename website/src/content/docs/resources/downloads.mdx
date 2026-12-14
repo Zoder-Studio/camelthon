@@ -1,0 +1,34 @@
+---
+title: Downloads
+description: How to obtain Camelthon.
+---
+
+There are no official prebuilt binaries or installer packages yet. Camelthon is
+distributed as source and built with a C11 toolchain.
+
+## Build from source
+
+```sh
+make
+```
+
+This produces `./cln` and `bootstrap/runtime/cmltn_runtime.o`.
+
+## Requirements
+
+- A C11 compiler (`clang` or `gcc`)
+- `make`
+- For native output: `clang` (or `aarch64-linux-gnu-gcc`) and a linker
+
+## Verify
+
+```sh
+./cln version
+./cln run examples/hello.cmltn
+```
+
+:::caution
+No checksums or release artifacts are published here, because no official
+release artifacts exist yet. Do not download Camelthon binaries from third
+parties expecting them to be official.
+:::

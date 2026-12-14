@@ -1,0 +1,71 @@
+---
+title: Networking
+description: Plain TCP, DNS and an HTTP/1.1 client, available in both backends.
+---
+
+**Status: Implemented (limited).** Camelthon provides plain TCP, DNS lookup and
+an HTTP/1.1 client through `std/net.cmltn`. There is **no TLS/HTTPS** and no
+HTTP server in the standard library.
+
+## Import
+
+```cmltn
+uses ("/std/net.cmltn"),
+```
+
+## HTTP client
+
+```cmltn
+uses ("/std/net.cmltn"),
+
+main () {
+    val r = http_request("GET", "http://127.0.0.1:8080/", [], ""),
+    !print(r[0]),   # status code
+    !print(r[1]),   # response headers
+    !print(r[2]),   # response body
+}
+```
+
+## TCP
+
+```cmltn
+uses ("/std/net.cmltn"),
+
+main () {
+    val s = tcp_connect_timeout("127.0.0.1", 8080, 3000),
+    tcp_send(s, "ping"),
+    !print(tcp_recv(s, 64)),
+    tcp_close(s),
+}
+```
+
+## API
+
+| Function | Purpose |
+| --- | --- |
+| `tcp_connect(host, port)` | Open a TCP connection |
+| `tcp_connect_timeout(host, port, ms)` | Connect with a timeout |
+| `tcp_send(sock, data)` | Send bytes |
+| `tcp_recv(sock, max)` | Receive up to `max` bytes |
+| `tcp_close(sock)` | Close a socket |
+| `dns_lookup(host)` | Resolve a hostname |
+| `url_encode(value)` | Percent-encode a string |
+| `http_get(url)` / `http_get_timeout(...)` | Simple GET |
+| `http_request(method, url, headers, body)` | Full request → `[status, headers, body]` |
+| `http_request_timeout(...)` | Request with connect/read timeouts |
+| `http_open` / `http_open_timeout` | Streaming request handle |
+| `http_status` / `http_headers` / `http_read` / `http_close` | Streaming reads |
+
+## Limits
+
+- **HTTPS is not implemented**; `https://` returns a clear error.
+- WebSockets are not implemented.
+- No HTTP server in the standard library (the test suite uses a C fixture).
+- In native builds there are no exceptions: errors are reported via stderr and
+  return values.
+
+:::note
+Your network environment and the target server determine what is reachable.
+Private/loopback addresses are only reachable in the interpreter/native runtime,
+not in the browser.
+:::

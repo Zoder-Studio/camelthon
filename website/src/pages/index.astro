@@ -1,0 +1,203 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro';
+import { version, repoUrl } from '../data/project';
+
+const hello = `main () {\n    !print("Hello, Camelthon!"),\n}`;
+const helloOut = `Hello, Camelthon!`;
+const usesExample = `uses (\n    "/std/math.cmltn",\n    "/std/strings.cmltn",\n),\n\nmain () {\n    !print(math.factorial(6)),\n    !print(strings.repeat("ha", 3)),\n}`;
+
+const features = [
+  { title: 'Small, explicit syntax', desc: 'Functions, values, control flow, lists, and builtins you can read in one pass.' },
+  { title: 'Real module system', desc: 'Quoted project-root uses/modded imports with wildcard support, idempotent loading, and clear errors.' },
+  { title: 'Interpreter + native compiler', desc: 'Run directly with the interpreter or emit GNU ARM64 assembly through cln build/compile.' },
+  { title: 'Practical stdlib', desc: 'Math, string, file, JSON, and networking modules built on the core runtime.' },
+  { title: 'Tooling included', desc: 'cln run/build/check/fmt/repl/init/mod plus a project config and permissions model.' },
+  { title: 'Honest sandboxing', desc: 'System commands are default-deny and controlled through .cmlcfg permissions.' },
+];
+const backends = [
+  { name: 'Interpreter', status: 'Available now', desc: 'The reference runtime. Runs .cmltn source directly and supports the full implemented feature set, including try/catch and interpreter-backed stdlib behavior.', link: '/runtime/interpreter/' },
+  { name: 'Native ARM64', status: 'Available now', desc: 'Compiles to GNU assembly for aarch64, assembles with clang/gcc, and links the bundled C runtime. Native support is narrower than interpreter support.', link: '/runtime/compiler/' },
+  { name: 'WebAssembly', status: 'Planned / investigated', desc: 'Not integrated. The current interpreter depends on POSIX APIs and the host has no WASI sysroot/emscripten; a real WASM port needs a compatibility layer.', link: '/advanced/webassembly/' },
+];
+---
+<LandingLayout
+  title="Camelthon — a small language with its own toolchain"
+  description="Camelthon is a small programming language with a C11 bootstrap, interpreter, ARM64 native compiler, package manager, and REPL."
+  path="/"
+>
+  <section class="hero ct-section">
+    <div class="ct-container hero-grid">
+      <div class="hero-copy">
+        <p class="ct-eyebrow"><span class="dot" aria-hidden="true"></span> Developer Platform · v{version}</p>
+        <h1>A small language with its&nbsp;own toolchain.</h1>
+        <p class="ct-lead">Camelthon is an experimental programming language built from a C11 bootstrap. It ships with an interpreter, a GNU&nbsp;ARM64 native compiler, a module system, and the <code>cln</code> CLI.</p>
+        <div class="hero-actions">
+          <a class="ct-btn" href="/getting-started/installation/">Get Started</a>
+          <a class="ct-btn ct-btn--ghost" href="/introduction/">Read Docs</a>
+          <a class="ct-btn ct-btn--ghost" href="/playground/">Open Playground</a>
+        </div>
+        <p class="hero-note">Verified against the source in this repository. No fake runtime, no invented benchmarks.</p>
+      </div>
+      <div class="hero-code ct-card">
+        <div class="code-head"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-file">hello.cmltn</span></div>
+        <pre class="code-block"><code><span class="tok-kw">main</span> <span class="tok-p">()</span> <span class="tok-p">{'{'}</span>
+    <span class="tok-bi">!print</span><span class="tok-p">(</span><span class="tok-s">"Hello, Camelthon!"</span><span class="tok-p">)</span><span class="tok-p">,</span>
+<span class="tok-p">{'}'}</span></code></pre>
+        <div class="code-out">
+          <div class="code-out-label">Output</div>
+          <pre><code>{helloOut}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-section" aria-labelledby="features-title">
+    <div class="ct-container">
+      <p class="ct-eyebrow">Why Camelthon</p>
+      <h2 id="features-title">Built to be understood end to end.</h2>
+      <p class="ct-lead">A small surface area, a readable implementation, and tooling that makes the language real to use.</p>
+      <div class="feature-grid">
+        {features.map((f) => (
+          <article class="ct-card">
+            <h3>{f.title}</h3>
+            <p>{f.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-section alt" aria-labelledby="backends-title">
+    <div class="ct-container">
+      <p class="ct-eyebrow">Backends</p>
+      <h2 id="backends-title">One language, clear execution paths.</h2>
+      <div class="backend-grid">
+        {backends.map((b) => (
+          <article class="ct-card backend-card">
+            <div class="backend-top">
+              <h3>{b.name}</h3>
+              <span class:list={['status-pill', b.status.startsWith('Available') ? 'ok' : 'plan']}>{b.status}</span>
+            </div>
+            <p>{b.desc}</p>
+            <a class="card-link" href={b.link}>Learn more <span aria-hidden="true">→</span></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-section" aria-labelledby="code-title">
+    <div class="ct-container split">
+      <div>
+        <p class="ct-eyebrow">Modules in practice</p>
+        <h2 id="code-title">Imports that resolve from your project.</h2>
+        <p class="ct-lead"><code>uses</code> takes quoted project-root paths. Wildcards import direct <code>.cmltn</code> files, duplicates are idempotent, and cycles are errors.</p>
+        <ul class="check-list">
+          <li><code>"/std/math.cmltn"</code> — project-root path</li>
+          <li><code>"/lib/*"</code> — wildcard import</li>
+          <li><code>modded ("dep")</code> — package dependency</li>
+        </ul>
+        <a class="card-link" href="/modules/uses/">Read the uses docs <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="ct-card code-panel">
+        <div class="code-head"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-file">main.cmltn</span></div>
+        <pre class="code-block"><code>{usesExample}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-section alt" aria-labelledby="platform-title">
+    <div class="ct-container">
+      <p class="ct-eyebrow">Platform support</p>
+      <h2 id="platform-title">Verified, not guessed.</h2>
+      <div class="table-wrap ct-card">
+        <table class="ct-table">
+          <thead><tr><th>Area</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Interpreter</td><td><span class="status-pill ok">Available</span></td><td>C11 bootstrap, runs source directly.</td></tr>
+            <tr><td>Native codegen</td><td><span class="status-pill ok">Available</span></td><td>GNU ARM64 (<code>aarch64</code>) only.</td></tr>
+            <tr><td>Native assembler/linker</td><td><span class="status-pill ok">Available</span></td><td>Requires <code>clang</code> or <code>gcc</code> on PATH.</td></tr>
+            <tr><td>Package manager</td><td><span class="status-pill ok">Available</span></td><td>Local registry only; <code>cln mod install</code> copies into <code>packages/</code>.</td></tr>
+            <tr><td>Networking (stdlib)</td><td><span class="status-pill warn">Limited</span></td><td>Plain TCP/HTTP. HTTPS/TLS not implemented.</td></tr>
+            <tr><td>try/catch (native)</td><td><span class="status-pill warn">Limited</span></td><td>Interpreter-only; native compiler rejects it.</td></tr>
+            <tr><td>WebAssembly runtime</td><td><span class="status-pill plan">Planned</span></td><td>Investigated; no WASM build integrated.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">This table reflects the source and build configuration in the repository.</p>
+    </div>
+  </section>
+
+  <section class="ct-section" aria-labelledby="start-title">
+    <div class="ct-container cta-panel">
+      <div>
+        <p class="ct-eyebrow">Start building</p>
+        <h2 id="start-title">Read the docs. Try the playground.</h2>
+        <p class="ct-lead">Install the toolchain, run your first program, and explore the language with real source-backed examples.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="ct-btn" href="/getting-started/installation/">Install Camelthon</a>
+        <a class="ct-btn ct-btn--ghost" href="/playground/">Playground</a>
+        <a class="ct-btn ct-btn--ghost" href="/tooling/cli/">CLI reference</a>
+      </div>
+    </div>
+  </section>
+</LandingLayout>
+
+<style>
+  .hero { padding-top: 3.5rem; padding-bottom: 2rem; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem; align-items: end; }
+  .hero-copy h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); margin: 0.8rem 0 1rem; max-width: 12ch; }
+  .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--ct-green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ct-green) 18%, transparent); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.6rem 0 1rem; }
+  .hero-note { font-size: 0.82rem; color: var(--sl-color-gray-4); margin: 0; }
+  .hero-code { padding: 0; overflow: hidden; }
+  .code-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--sl-color-hairline-light); background: color-mix(in srgb, var(--sl-color-bg-nav) 70%, transparent); }
+  .code-dots { display: inline-flex; gap: 0.35rem; }
+  .code-dots i { width: 0.6rem; height: 0.6rem; border-radius: 999px; background: var(--sl-color-gray-5); }
+  .code-dots i:nth-child(1) { background: #f38ba8; } .code-dots i:nth-child(2) { background: #f9e2af; } .code-dots i:nth-child(3) { background: #a6e3a1; }
+  .code-file { font-size: 0.78rem; color: var(--sl-color-gray-3); font-family: var(--sl-font-mono); }
+  .code-block { margin: 0; padding: 1.25rem 1.25rem 1.4rem; overflow-x: auto; font-size: 0.88rem; line-height: 1.75; color: var(--sl-color-gray-1); background: transparent; }
+  .code-out { border-top: 1px solid var(--sl-color-hairline-light); padding: 1rem 1.25rem 1.1rem; background: color-mix(in srgb, var(--sl-color-bg) 55%, transparent); }
+  .code-out-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-gray-4); margin-bottom: 0.45rem; }
+  .code-out pre { margin: 0; font-size: 0.85rem; color: var(--ct-green); }
+  .tok-kw { color: var(--ct-mauve); } .tok-bi { color: var(--ct-pink); } .tok-s { color: var(--ct-green); } .tok-p { color: var(--sl-color-gray-3); }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .alt { background: color-mix(in srgb, var(--sl-color-bg-nav) 45%, transparent); border-top: 1px solid var(--sl-color-hairline); border-bottom: 1px solid var(--sl-color-hairline); }
+  .backend-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .backend-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.6rem; }
+  .backend-top h3 { margin: 0; }
+  .status-pill { display: inline-flex; align-items: center; padding: 0.22rem 0.6rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
+  .status-pill.ok { color: var(--ct-green); background: color-mix(in srgb, var(--ct-green) 12%, transparent); border-color: color-mix(in srgb, var(--ct-green) 25%, transparent); }
+  .status-pill.warn { color: var(--ct-yellow); background: color-mix(in srgb, var(--ct-yellow) 10%, transparent); border-color: color-mix(in srgb, var(--ct-yellow) 25%, transparent); }
+  .status-pill.plan { color: var(--ct-mauve); background: color-mix(in srgb, var(--ct-mauve) 10%, transparent); border-color: color-mix(in srgb, var(--ct-mauve) 25%, transparent); }
+  .card-link { display: inline-flex; margin-top: 1rem; font-size: 0.86rem; font-weight: 600; color: var(--sl-color-text-accent); text-decoration: none; }
+  .card-link:hover { text-decoration: underline; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+  .check-list { list-style: none; padding: 0; margin: 1.25rem 0; display: grid; gap: 0.6rem; }
+  .check-list li { color: var(--sl-color-gray-2); font-size: 0.92rem; padding-left: 1.1rem; position: relative; }
+  .check-list li::before { content: '›'; position: absolute; left: 0; color: var(--sl-color-accent); font-weight: 700; }
+  .code-panel { padding: 0; overflow: hidden; }
+
+  .table-wrap { padding: 0; overflow-x: auto; margin-top: 1.5rem; }
+  .ct-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .ct-table th, .ct-table td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid var(--sl-color-hairline-light); vertical-align: top; }
+  .ct-table th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--sl-color-gray-3); font-weight: 700; }
+  .ct-table tr:last-child td { border-bottom: 0; }
+  .ct-table td { color: var(--sl-color-gray-2); }
+  .ct-table td:first-child { color: var(--sl-color-gray-1); font-weight: 500; }
+  .table-note { margin-top: 0.9rem; font-size: 0.8rem; color: var(--sl-color-gray-4); }
+
+  .cta-panel { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; padding: 2rem; border: 1px solid var(--sl-color-hairline-light); border-radius: calc(var(--ct-radius) + 4px); background: var(--ct-surface-raised, var(--sl-color-bg-nav)); }
+  .cta-panel h2 { margin: 0.5rem 0 0.75rem; }
+  .cta-panel .ct-lead { margin: 0; }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; flex-shrink: 0; }
+
+  @media (max-width: 960px) {
+    .hero-grid, .split, .feature-grid, .backend-grid { grid-template-columns: 1fr; }
+    .hero-copy h1 { max-width: none; }
+    .cta-panel { flex-direction: column; align-items: flex-start; }
+  }
+</style>

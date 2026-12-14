@@ -1,0 +1,21 @@
+main () {
+    try {
+        !print("Executing"),
+        val x = 10 / 0,
+        !print("Unreachable"),
+    }
+    catch (error) {
+        !print(error),
+    }
+
+    try {
+        !print(undefined_name),
+    }
+    catch (e) {
+        !print("caught: " + e),
+    }
+
+    val safe = 10 / 2,
+    !print(safe),
+    !print("After try/catch"),
+}

@@ -1,0 +1,47 @@
+---
+title: Compiler
+description: The native backend, its target and its limitations.
+---
+
+`cln build` (also available as `cln compile`) compiles a program to a native
+executable.
+
+## Usage
+
+```sh
+./cln build hello.cmltn          # output named "hello"
+./cln build hello.cmltn app      # explicit output name
+```
+
+The compiler prints a progress line such as:
+
+```text
+Compiling hello.cmltn -> hello (target aarch64)
+Built native executable: hello
+```
+
+## How it works
+
+The backend emits **GNU ARM64 (`aarch64`) assembly**, then invokes the system
+assembler and linker (typically `clang`) against the prebuilt runtime object
+`bootstrap/runtime/cmltn_runtime.o`.
+
+## Limitations
+
+| Limitation | Detail |
+| --- | --- |
+| Target | `aarch64` only |
+| `try`/`catch` | Rejected with a clear error |
+| Exceptions | No native exceptions; errors are reported via stderr and/or return values |
+| Toolchain | Requires an assembler/linker (e.g. `clang`) |
+
+:::caution
+On a non-ARM64 host, `cln build` is not supported. Use `cln run` instead. The
+native backend rejects unsupported constructs (such as `try`/`catch`) with an
+error instead of executing them.
+:::
+
+## Runtime object
+
+The native runtime object must be discoverable. `cln` locates it relative to its
+own executable, or you can set `CMLTN_RUNTIME_OBJ` to an explicit path.
